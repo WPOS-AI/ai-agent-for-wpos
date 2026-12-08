@@ -76,7 +76,7 @@ Open **WPOS** in wp-admin, type your email address and click **Send code**. You 
 
 = What does it cost? =
 
-The plugin is free. AI work done through the WPOS service uses WPOS credits. A new account starts with 10,000 credits, with no card. After that you can buy credit packs; purchased packs never expire. Details: https://wpos.ai/wordpress-plugin/ and https://wpos.ai/pricing/. The SEO engine and the other local features never use credits.
+The plugin is free. AI work done through the WPOS service uses WPOS credits. A new account starts with 5,000 credits, with no card. After that you can buy credit packs; purchased packs never expire. Details: https://wpos.ai/wordpress-plugin/ and https://wpos.ai/pricing/. The SEO engine and the other local features never use credits.
 
 = Is my content sent anywhere? =
 
