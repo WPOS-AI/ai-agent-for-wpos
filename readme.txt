@@ -113,7 +113,7 @@ No. AI requests go through the WPOS service. You can add your own Figma or Googl
 
 The PHP code in this plugin is not compiled. The chat screen is a React app that is compiled and minified into `assets/chat-react/`. Its human-readable source is available as follows.
 
-The full TypeScript/React source of the chat app, with its build configuration, is in a public repository: https://github.com/wpos-ai/ai-agent-for-wpos [TO CONFIRM: owner to create the public repo]
+The full TypeScript/React source of the chat app, with its build configuration, is in a public repository: https://github.com/WPOS-AI/ai-agent-for-wpos
 
 To rebuild it:
 
