@@ -1,0 +1,38 @@
+{
+  "name": "testimonial_card",
+  "title": "Testimonial Card",
+  "category": "testimonial",
+  "description": "Customer testimonial with quote, name, and role",
+  "template_data": {
+    "html_template": "<div class=\"testimonial-card\">\n  <div class=\"quote-icon\">\"</div>\n  <p class=\"testimonial-text\">{{ settings.quote|default('This product changed my life! Highly recommended.') }}</p>\n  <div class=\"testimonial-author\">\n    <p class=\"author-name\">{{ settings.author_name|default('John Doe') }}</p>\n    <p class=\"author-role\">{{ settings.author_role|default('CEO, Company Inc.') }}</p>\n  </div>\n</div>",
+    "css_template": "#{{ uc_id }} .testimonial-card {\n  padding: 40px;\n  background: white;\n  border-radius: 10px;\n  box-shadow: 0 2px 10px rgba(0,0,0,0.1);\n  position: relative;\n}\n\n#{{ uc_id }} .quote-icon {\n  font-size: 72px;\n  color: #667eea;\n  line-height: 1;\n  margin-bottom: 10px;\n  font-family: Georgia, serif;\n}\n\n#{{ uc_id }} .testimonial-text {\n  font-size: 18px;\n  line-height: 1.6;\n  color: #333;\n  margin-bottom: 25px;\n  font-style: italic;\n}\n\n#{{ uc_id }} .testimonial-author {\n  border-top: 2px solid #f0f0f0;\n  padding-top: 20px;\n}\n\n#{{ uc_id }} .author-name {\n  font-size: 18px;\n  font-weight: bold;\n  color: #333;\n  margin-bottom: 5px;\n}\n\n#{{ uc_id }} .author-role {\n  font-size: 14px;\n  color: #666;\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "textarea",
+            "name": "quote",
+            "label": "Testimonial Quote",
+            "default": "This product changed my life! Highly recommended."
+          },
+          {
+            "type": "text",
+            "name": "author_name",
+            "label": "Author Name",
+            "default": "John Doe"
+          },
+          {
+            "type": "text",
+            "name": "author_role",
+            "label": "Author Role",
+            "default": "CEO, Company Inc."
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1059 @@
+/**
+ * WPOS Admin Settings — Design System
+ *
+ * Matches user-app (app.wpos.ai) design tokens.
+ * All rules namespaced under .wpos-settings to prevent WP admin leaks.
+ */
+
+/* ──────────────────────────────────────────────
+   Base / Typography
+   ────────────────────────────────────────────── */
+
+.wpos-settings {
+    max-width: 1200px;
+    font-family: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #1d2327;
+}
+
+.wpos-settings *,
+.wpos-settings *::before,
+.wpos-settings *::after {
+    box-sizing: border-box;
+}
+
+.wpos-settings h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 700;
+    font-size: 24px;
+    margin-bottom: 20px;
+    color: #1d2327;
+}
+
+.wpos-settings h1 .wpos-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #1d2327;
+}
+
+.wpos-settings h1 .wpos-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.wpos-settings h2 {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: #1d2327;
+    margin: 0 0 4px;
+}
+
+.wpos-settings h3 {
+    font-family: 'Inter Tight', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    color: #1d2327;
+}
+
+.wpos-settings p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #7f878c;
+}
+
+/* ──────────────────────────────────────────────
+   Tab Navigation
+   ────────────────────────────────────────────── */
+
+.wpos-settings .nav-tab-wrapper {
+    border-bottom: 1px solid #e0dfdc;
+    margin-bottom: 0;
+    padding: 0;
+    display: flex;
+    gap: 0;
+}
+
+.wpos-settings .nav-tab-wrapper .nav-tab {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #7f878c;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 16px;
+    margin: 0;
+    transition: color 0.15s, border-color 0.15s;
+    float: none;
+    line-height: 1.4;
+}
+
+.wpos-settings .nav-tab-wrapper .nav-tab:hover {
+    background: transparent;
+    color: #1d2327;
+    border-bottom-color: #e0dfdc;
+}
+
+.wpos-settings .nav-tab-wrapper .nav-tab.nav-tab-active,
+.wpos-settings .nav-tab-wrapper .nav-tab-active:focus {
+    background: transparent;
+    color: #1d2327;
+    font-weight: 600;
+    border-bottom: 2px solid #1d2327;
+    box-shadow: none;
+}
+
+/* ──────────────────────────────────────────────
+   Layout Container
+   ────────────────────────────────────────────── */
+
+.wpos-settings-container {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+}
+
+/* ──────────────────────────────────────────────
+   Main Content Card
+   ────────────────────────────────────────────── */
+
+.wpos-settings-main {
+    flex: 1;
+    background: #fafafa;
+    padding: 30px;
+    border: 1px solid #e0dfdc;
+    border-radius: 16px;
+}
+
+.wpos-settings-main > h2:first-child {
+    margin-top: 0;
+}
+
+.wpos-settings-main > p {
+    margin: 4px 0 20px;
+}
+
+/* Section card pattern for grouped fields */
+.wpos-section-card {
+    background: #ffffff;
+    border: 1px solid #e0dfdc;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+}
+
+.wpos-section-card h2 {
+    margin: 0 0 4px;
+}
+
+.wpos-section-card > p:first-of-type {
+    margin: 0 0 16px;
+}
+
+/* ──────────────────────────────────────────────
+   Form Table Override
+   ────────────────────────────────────────────── */
+
+.wpos-settings .form-table {
+    margin-top: 0;
+}
+
+.wpos-settings .form-table th {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+    padding: 12px 0 4px;
+    width: auto;
+    vertical-align: top;
+}
+
+.wpos-settings .form-table td {
+    padding: 0 0 16px;
+    vertical-align: top;
+}
+
+.wpos-settings .form-table tr {
+    display: flex;
+    flex-direction: column;
+}
+
+.wpos-settings .form-table td .description {
+    font-size: 12px;
+    color: #7f878c;
+    margin-top: 6px;
+}
+
+/* ──────────────────────────────────────────────
+   Inputs
+   ────────────────────────────────────────────── */
+
+.wpos-settings input[type="text"],
+.wpos-settings input[type="password"],
+.wpos-settings input[type="email"],
+.wpos-settings input[type="url"],
+.wpos-settings input[type="number"],
+.wpos-settings select,
+.wpos-settings textarea {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #1d2327;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    box-shadow: none;
+    outline: none;
+}
+
+.wpos-settings input[type="text"]:focus,
+.wpos-settings input[type="password"]:focus,
+.wpos-settings input[type="email"]:focus,
+.wpos-settings input[type="url"]:focus,
+.wpos-settings input[type="number"]:focus,
+.wpos-settings select:focus,
+.wpos-settings textarea:focus {
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+.wpos-settings input[type="text"]::placeholder,
+.wpos-settings input[type="password"]::placeholder,
+.wpos-settings input[type="url"]::placeholder {
+    color: #b0b5b9;
+}
+
+.wpos-settings .regular-text {
+    width: 100%;
+    max-width: 400px;
+}
+
+.wpos-settings select {
+    min-width: 300px;
+    max-width: 400px;
+    cursor: pointer;
+}
+
+/* Checkbox styling */
+.wpos-settings input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    border: 1px solid #e6e6e6;
+    margin-right: 8px;
+    vertical-align: middle;
+}
+
+.wpos-settings input[type="checkbox"]:checked {
+    background-color: #1d2327;
+    border-color: #1d2327;
+}
+
+/* ──────────────────────────────────────────────
+   Buttons
+   ────────────────────────────────────────────── */
+
+.wpos-settings .button-primary,
+.wpos-settings .button.button-primary,
+.wpos-settings input[type="submit"].button-primary {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    background: #1d2327;
+    color: #ffffff;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 20px;
+    height: 40px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+.wpos-settings .button-primary:hover,
+.wpos-settings .button.button-primary:hover,
+.wpos-settings input[type="submit"].button-primary:hover {
+    background: #2c3338;
+    color: #ffffff;
+    border: none;
+    box-shadow: none;
+}
+
+.wpos-settings .button-primary:focus,
+.wpos-settings .button.button-primary:focus {
+    background: #2c3338;
+    color: #ffffff;
+    box-shadow: 0 0 0 1px #2271b1;
+    outline: none;
+}
+
+.wpos-settings .button-secondary,
+.wpos-settings .button:not(.button-primary):not(.button-link):not(.button-link-delete) {
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    background: #fafafa;
+    color: #1d2327;
+    border: 1px solid #e0dfdc;
+    border-radius: 12px;
+    padding: 8px 20px;
+    height: 40px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    box-shadow: none;
+    text-shadow: none;
+}
+
+.wpos-settings .button-secondary:hover,
+.wpos-settings .button:not(.button-primary):not(.button-link):not(.button-link-delete):hover {
+    background: #f0f0f1;
+    color: #1d2327;
+    border-color: #c3c4c7;
+    box-shadow: none;
+}
+
+/* Link-style buttons */
+.wpos-settings .button-link {
+    color: #2271b1;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.wpos-settings .button-link:hover {
+    color: #135e96;
+}
+
+.wpos-settings .button-link-delete {
+    color: #d63638;
+    font-weight: 600;
+}
+
+.wpos-settings .button-link-delete:hover {
+    color: #a02020;
+}
+
+/* Submit button wrapper */
+.wpos-settings .submit {
+    padding-top: 8px;
+    margin-top: 0;
+}
+
+/* ──────────────────────────────────────────────
+   License Field
+   ────────────────────────────────────────────── */
+
+.wpos-license-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.wpos-license-field input {
+    min-width: 280px;
+    flex: 1;
+    max-width: 400px;
+}
+
+#wpos-license-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#wpos-license-status.valid {
+    background: rgba(0, 163, 42, 0.08);
+    color: #00a32a;
+}
+
+#wpos-license-status.error {
+    background: rgba(214, 54, 56, 0.08);
+    color: #d63638;
+}
+
+#wpos-license-status .wpos-icon {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+}
+
+#wpos-license-status .spinner {
+    float: none;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────
+   Integration Steps (inline help)
+   ────────────────────────────────────────────── */
+
+.wpos-integration-steps {
+    background: #ffffff;
+    border: 1px solid #e0dfdc;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-top: 10px;
+    max-width: 400px;
+}
+
+.wpos-integration-steps .wpos-steps-heading {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1d2327;
+    margin: 0 0 8px;
+}
+
+.wpos-integration-steps ol {
+    margin: 0 0 8px;
+    padding-left: 18px;
+}
+
+.wpos-integration-steps li {
+    font-size: 12px;
+    color: #50575e;
+    line-height: 1.6;
+    margin-bottom: 2px;
+}
+
+.wpos-integration-steps li a {
+    color: #2271b1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.wpos-integration-steps li a:hover {
+    color: #135e96;
+}
+
+.wpos-integration-steps .description {
+    font-size: 11px;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────
+   Sidebar
+   ────────────────────────────────────────────── */
+
+.wpos-settings-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+}
+
+/* ──────────────────────────────────────────────
+   Sidebar Cards
+   ────────────────────────────────────────────── */
+
+.wpos-card {
+    background: #fafafa;
+    padding: 20px;
+    border: 1px solid #e0dfdc;
+    border-radius: 16px;
+    margin-bottom: 16px;
+}
+
+.wpos-card h3 {
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+}
+
+.wpos-card h3 .wpos-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    color: #7f878c;
+    flex-shrink: 0;
+}
+
+.wpos-card h3 .wpos-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.wpos-card p {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #7f878c;
+    margin: 0 0 8px;
+}
+
+.wpos-card ol,
+.wpos-card ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.wpos-card li {
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #50575e;
+    line-height: 1.5;
+}
+
+.wpos-card a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #2271b1;
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.wpos-card a:hover {
+    color: #135e96;
+}
+
+.wpos-card a .wpos-icon {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+    color: currentColor;
+}
+
+.wpos-card a .wpos-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* ──────────────────────────────────────────────
+   Integration Status Card
+   ────────────────────────────────────────────── */
+
+.wpos-card-integrations h3 {
+    justify-content: space-between;
+}
+
+.wpos-card-integrations h3 > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.wpos-card-integrations h3 .button-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #7f878c;
+    padding: 4px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
+}
+
+.wpos-card-integrations h3 .button-link:hover {
+    color: #1d2327;
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.wpos-card-integrations h3 .button-link .wpos-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.wpos-card-integrations h3 .button-link .wpos-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Refresh icon spin */
+.wpos-card-integrations h3 .button-link .wpos-icon.spinning svg {
+    animation: wpos-spin 1s linear infinite;
+}
+
+@keyframes wpos-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* ──────────────────────────────────────────────
+   Status Table
+   ────────────────────────────────────────────── */
+
+.wpos-status-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.wpos-status-table td {
+    padding: 7px 0;
+    font-size: 13px;
+    border-bottom: 1px solid #f0f0f1;
+}
+
+.wpos-status-table tr:last-child td {
+    border-bottom: none;
+}
+
+.wpos-status-table td:first-child {
+    font-weight: 500;
+    color: #50575e;
+}
+
+.wpos-status-table td:last-child {
+    text-align: right;
+}
+
+.wpos-status-table code {
+    background: #f0f0f1;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: #50575e;
+}
+
+.wpos-status-table .spinner {
+    float: none;
+    margin: 0;
+}
+
+/* ──────────────────────────────────────────────
+   Status Badges (pill-shaped)
+   ────────────────────────────────────────────── */
+
+.wpos-status-ok {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #00a32a;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wpos-status-ok .wpos-icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-ok .wpos-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-warning {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #dba617;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wpos-status-warning .wpos-icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-warning .wpos-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-inactive {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #7f878c;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.wpos-status-inactive .wpos-icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-inactive .wpos-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-error {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #d63638;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wpos-status-error .wpos-icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-error .wpos-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+.wpos-status-loading {
+    color: #7f878c;
+    font-size: 12px;
+}
+
+/* Inline status for form fields */
+.wpos-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wpos-status.valid {
+    color: #00a32a;
+}
+
+/* ──────────────────────────────────────────────
+   Plan Badges
+   ────────────────────────────────────────────── */
+
+.wpos-plan-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.wpos-plan-free {
+    background: #f0f0f1;
+    color: #50575e;
+}
+
+.wpos-plan-pro,
+.wpos-plan-pro_500,
+.wpos-plan-pro_3000,
+.wpos-plan-pro_10000 {
+    background: rgba(0, 163, 42, 0.08);
+    color: #00a32a;
+}
+
+.wpos-plan-agency {
+    background: rgba(34, 113, 177, 0.08);
+    color: #2271b1;
+}
+
+/* ──────────────────────────────────────────────
+   Test Buttons (sidebar)
+   ────────────────────────────────────────────── */
+
+#wpos-test-figma,
+#wpos-test-woo {
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #2271b1;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+#wpos-test-figma:hover,
+#wpos-test-woo:hover {
+    color: #135e96;
+}
+
+/* ──────────────────────────────────────────────
+   Section Label (uppercase muted)
+   ────────────────────────────────────────────── */
+
+.wpos-section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #7f878c;
+    margin: 0 0 12px;
+}
+
+/* ──────────────────────────────────────────────
+   Handoff Lock Screen
+   ────────────────────────────────────────────── */
+
+.wpos-handoff-lock {
+    max-width: 500px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 40px 30px;
+}
+
+.wpos-handoff-lock .wpos-lock-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    color: #7f878c;
+    margin-bottom: 16px;
+}
+
+.wpos-handoff-lock .wpos-lock-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+.wpos-handoff-lock h2 {
+    text-align: center;
+    font-size: 20px;
+    margin: 0 0 8px;
+}
+
+.wpos-handoff-lock p {
+    text-align: center;
+    max-width: 360px;
+    margin: 0 auto 20px;
+}
+
+.wpos-handoff-lock form {
+    max-width: 340px;
+    margin: 0 auto;
+}
+
+.wpos-handoff-lock .form-table {
+    margin-bottom: 8px;
+}
+
+.wpos-handoff-lock .form-table th {
+    text-align: left;
+}
+
+.wpos-handoff-lock input[type="password"] {
+    width: 100%;
+    max-width: 100%;
+}
+
+/* ──────────────────────────────────────────────
+   Handoff Tab Info Box
+   ────────────────────────────────────────────── */
+
+.wpos-info-box {
+    background: #fffbe6;
+    border: 1px solid #f0e6b8;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin: 16px 0 24px;
+}
+
+.wpos-info-box strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1d2327;
+    margin-bottom: 8px;
+}
+
+.wpos-info-box ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.wpos-info-box li {
+    font-size: 13px;
+    color: #50575e;
+    margin-bottom: 4px;
+    line-height: 1.5;
+}
+
+/* ──────────────────────────────────────────────
+   Widget Builder Tab
+   ────────────────────────────────────────────── */
+
+.wpos-preview-active {
+    background: rgba(0, 163, 42, 0.06);
+    border: 1px solid rgba(0, 163, 42, 0.2);
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin-top: 16px;
+    max-width: 600px;
+}
+
+.wpos-preview-active strong {
+    color: #00a32a;
+    font-size: 13px;
+}
+
+.wpos-preview-active p {
+    margin: 8px 0 0;
+    color: #50575e;
+}
+
+.wpos-preview-active a {
+    color: #2271b1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.wpos-preview-active a:hover {
+    color: #135e96;
+}
+
+.wpos-how-it-works {
+    margin-top: 24px;
+}
+
+.wpos-how-it-works h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.wpos-how-it-works ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.wpos-how-it-works li {
+    font-size: 13px;
+    color: #7f878c;
+    line-height: 1.8;
+}
+
+/* ──────────────────────────────────────────────
+   Analytics Info Box
+   ────────────────────────────────────────────── */
+
+.wpos-analytics-info {
+    background: #ffffff;
+    border: 1px solid #e0dfdc;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-top: 12px;
+}
+
+.wpos-analytics-info p {
+    margin: 0 0 6px;
+    font-weight: 600;
+    font-size: 13px;
+    color: #1d2327;
+}
+
+.wpos-analytics-info ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.wpos-analytics-info li {
+    font-size: 13px;
+    color: #50575e;
+    line-height: 1.6;
+}
+
+/* ──────────────────────────────────────────────
+   Google Connect Button
+   ────────────────────────────────────────────── */
+
+.wpos-settings .wpos-google-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fafafa;
+    border: 1px solid #dadce0;
+    border-radius: 40px;
+    padding: 8px 20px;
+    height: 40px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1d2327;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.wpos-settings .wpos-google-btn:hover {
+    background: #f0f0f1;
+    border-color: #c3c4c7;
+}
+
+.wpos-settings .wpos-google-btn svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* ──────────────────────────────────────────────
+   SVG Icon Defaults
+   ────────────────────────────────────────────── */
+
+.wpos-icon svg {
+    display: block;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    fill: none;
+}
+
+/* ──────────────────────────────────────────────
+   WP Admin Notice Override
+   ────────────────────────────────────────────── */
+
+.wpos-settings + .notice,
+.wpos-settings .notice {
+    border-radius: 8px;
+    border-left-width: 4px;
+    margin: 12px 0;
+}
+
+/* ──────────────────────────────────────────────
+   Responsive
+   ────────────────────────────────────────────── */
+
+@media (max-width: 960px) {
+    .wpos-settings-container {
+        flex-direction: column;
+    }
+
+    .wpos-settings-sidebar {
+        width: 100%;
+    }
+
+    .wpos-settings-main {
+        padding: 20px;
+    }
+
+    .wpos-settings .regular-text {
+        max-width: 100%;
+    }
+
+    .wpos-license-field {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .wpos-license-field input {
+        min-width: 100%;
+    }
+}

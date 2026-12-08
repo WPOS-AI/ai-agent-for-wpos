@@ -1,0 +1,4053 @@
+/* Google Fonts loaded via <link> in PHP to avoid @import blocking CSS */
+
+@import './markdown.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   DESIGN TOKENS — Exact values from Figma (node 1486:310)
+   ============================================================ */
+:root {
+  /* Backgrounds */
+  --bg-base: #050505;
+  --bg-panel: #0f0f0f;
+  --bg-surface: #0b0b0b;
+  /* Conversations rail (sidebar) has its own token so light can go near-white
+     without dragging other panels. Dark MUST equal the pristine pre-light-mode
+     rail, which was --surface-canvas #171717 with a #222222 border (NOT the
+     #0f0f0f --bg-panel it was briefly set to); dark stays untouched. */
+  --sidebar-bg: #171717;
+  --sidebar-border: #222222;
+  --bg-elevated: #1a1a1a;
+
+  /* Borders */
+  --border: #1a1a1a;
+  --border-input: #2b2b2b;
+
+  /* Text */
+  --text-primary: #f2f2f2;
+  --text-body: #cccccc;
+  --text-muted: #999999;
+  --text-dim: #808080;
+  --text-placeholder: #575757;
+  --text-faint: #afafaf;
+
+  /* Accent */
+  --accent-green: #22c55e;
+  --accent-orange: #f97316;
+  --accent-red: #DB6868; /* Figma fill_KSCIDQ — danger/needs-attention */
+
+  /* Brand accent. Neutral by default so nothing shifts on a normal install;
+     handoff sites override it at :root from PHP (ReactChatPage) with the
+     partner's primary_color. Read it as var(--accent-primary) rather than
+     hard-coding a hex, so partner theming reaches new surfaces for free. */
+  --accent-primary: var(--text-primary);
+  /* Foreground painted on top of --accent-primary. PHP recomputes this from the
+     partner colour's luminance so the send glyph stays readable on a dark red
+     or navy brand; the default pairs with the near-white token above. */
+  --accent-primary-contrast: var(--bg-base);
+
+  /* Typography */
+  --font-content: 'Reddit Sans', system-ui, sans-serif;
+  --font-system: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Hedvig Letters Serif', Georgia, serif;
+  /* Geist — used across newer Figma surfaces (chat input, skills,
+     preview panel header, device-frame popup). Mirror the inline
+     fallback stack the panels were already using (Inter Tight then
+     system UI) so swapping a hard-coded fontFamily for var(--font-geist)
+     is a no-op visually. */
+  --font-geist: 'Geist', 'Inter Tight', ui-sans-serif, system-ui;
+
+  /* Right panel — fixed 470px from Figma */
+  --right-panel-width: 470px;
+
+  /* Conversations panel — overlay, slides in (expanded width; collapsed is a
+     fixed 58px strip set in ConversationsPanel). Widened to 290px so the
+     footer context bar (Context % + tokens "x / y" + cost) fits on one line
+     without the token group truncating. */
+  --conversations-width: 290px;
+
+  /* Chat content — centered, max-width from Figma (input is 846px) */
+  --chat-content-max: 948px;
+
+  /* Heights */
+  --header-height: 61px;
+  --status-bar-height: 40px;
+
+  /* Radii — from Figma */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 13px;
+  --radius-xl: 20px;
+
+  /* Transitions */
+  --transition-panel: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: 150ms ease;
+
+  /* ============================================================
+     Figma color-style tokens — mirror tailwind.config.js `colors`.
+     Exposed as CSS vars so inline `style={{}}` props can reference
+     them by name (e.g. `style={{ background: 'var(--B4-DM)' }}`).
+     ============================================================ */
+
+  /* Dark background ramp (B0 = darkest → B7 = lightest) */
+  --B0-DM: #0B0B0B;
+  --B1-DM: #0C0C0C;
+  --B1_5-DM: #0F0F0F;
+  /* Figma: B1.5-DM */
+  --B2-DM: #111111;
+  --B2_5-DM: #141414;
+  /* Figma: B2.5-DM */
+  --B3-DM: #171717;
+  --B3_5-DM: #191919;
+  /* Figma: B3.5-DM */
+  --B4-DM: #1A1A1A;
+  --B5-DM: #1C1C1C;
+  --B6-DM: #222222;
+  --B7-DM: #252525;
+
+  /* Grey text/icon ramp */
+  --G0-DM: #575757;
+  --G1-DM: #797979;
+  --G2-DM: #9F9F9F;
+  --G3-DM: #D9D9D9;
+
+  /* White / light-mode foregrounds */
+  --W-GM: #FFFFFF;
+  --W1-LM: #F2F2F3;
+  --W2-LM: #F0F0F1;
+  --W3-LM: #D9D9D9;
+
+  /* Unnamed Figma fills — auto-IDs preserved */
+  --fill_QH65CO: #8A38F5;
+  /* brand purple */
+  --fill_EJ8PKH: #1B2534;
+  /* user bubble fill */
+  --fill_IBCZ5K: #936344;
+  /* running task ring */
+  --fill_JCZDN6: rgba(147, 99, 68, 0.07);
+  /* running pill bg */
+  --fill_D3Q1CJ: #36864A;
+  /* finished ring + Published text */
+  --fill_J9WO56: rgba(54, 134, 74, 0.07);
+  /* finished pill bg */
+  --fill_X6P9E9: rgba(0, 0, 0, 0.38);
+  /* preview hover scrim */
+  --fill_8109TP: #86DA9A;
+  /* reserved success */
+  --fill_0GVXIG: #253629;
+  /* reserved success surface */
+
+  /* ============================================================
+     Light-mode surface tokens — DARK defaults live here; the light
+     values are in the :root[data-theme="light"] block below.
+     Introduced for the first-screen (welcome heading + composer)
+     light-mode pass. Components reference these instead of hardcoded
+     hex, so dark mode stays pixel-identical (the defaults ARE today's
+     values) and light mode is a token swap.
+     ============================================================ */
+  --surface-canvas: #171717;      /* app shell + welcome canvas */
+  --surface-composer: #1C1C1C;    /* prompt bubble */
+  --surface-menu: #181818;        /* model-picker dropdown */
+  --surface-hover: #242424;       /* dropdown row hover */
+  --segment-hover: rgba(43,43,43,0.4); /* segmented-control inactive hover (dark = exact origin) */
+  --segment-label: #808080;       /* segmented-control inactive label (dark = exact origin, == text-dim) */
+  --border-composer: #222222;     /* composer + dropdown edge */
+  --border-composer-focus: #4A4A4A; /* the composer's edge while it has focus: the design system's hover/open edge for dark inputs (#4a4a4a, as on the Partner and Share forms), a dark grey not a white line; resting is #222 */
+  --heading-welcome: #D9D9D9;     /* "What are we building today?" */
+  --control-idle-bg: #171717;     /* voice / idle action button */
+  --control-pill-bg: #212121;     /* round voice + stop buttons in the composer */
+  /* Right-panel surfaces that had only ever been written as dark hexes.
+     Each dark value is the exact hex it replaces, so dark is unchanged. */
+  --surface-card: #191919;        /* a card on the panel canvas */
+  --hairline-soft: #1F1F1F;       /* divider between rows inside a card */
+  --field-bg: #1C1C1C;            /* search box, code/output well */
+  --status-ok: #5F8068;
+  --status-warn: #C9A24B;
+  --status-danger: #DB6868;
+  --status-info: #6C8DA8;
+  --row-recess: rgba(0, 0, 0, 0.15);  /* nested row band, set into its parent */
+  /* The composer is a lighter fill than the canvas here, which is all the
+     lift it needs. Light has no such room, so it borrows one. */
+  --composer-shadow: none;
+  --icon-muted: #606060;          /* attach / inspector icon */
+  --icon-muted-hover: #999999;
+  --row-hover: #1C1C1C;           /* list-row hover (conversations, nav, tasks) */
+  --row-active: #222222;          /* list-row selected / inline edit field */
+  --ring-neutral: #D9D9D9;        /* context-usage ring at a normal level */
+
+  /* Message surface (Step 3). DARK defaults = today's values. */
+  --bubble-user: #1C1C1C;         /* user message bubble fill */
+  --inline-code-bg: #1A1A1A;      /* inline `code` tint */
+  --code-bg: #141414;             /* fenced code block */
+  --code-header-bg: #1A1A1A;      /* code block header bar */
+  --code-border: transparent;     /* code block ring (light only) */
+  --card-ring: none;               /* card edge on the canvas (light only): dark separates by brightness */
+  --card-header-hover: #222222;   /* collapsible card header hover */
+  --modal-ring: 0 0 0 1px #2b2b2b; /* modal edge on the dimmed page: dark only, where a dark video would otherwise melt into it */
+  --code-copy-hover: rgba(255, 255, 255, 0.06);
+  /* Syntax theme: DARK = VS Code Dark+, LIGHT (below) = GitHub Light */
+  --syn-text: #D4D4D4;
+  --syn-keyword: #C586C0;
+  --syn-string: #CE9178;
+  --syn-number: #B5CEA8;
+  --syn-comment: #6A9955;
+  --syn-type: #4EC9B0;
+  --syn-function: #DCDCAA;
+  --syn-variable: #9CDCFE;
+  --syn-tag: #569CD6;
+  --syn-regexp: #D16969;
+  --syn-markup-tag: #7DA9F0;   /* element name in the reference card markup preview */
+  --ref-icon-hover: #CFCFCF;   /* icon buttons on the reference card */
+
+  /* Buttons (questionnaire Next, and reused later). DARK defaults. */
+  --btn-primary-bg: #9F9F9F;      /* high-emphasis action fill */
+  --btn-primary-text: #2B2B2B;
+
+  /* Markdown links (Step 7). DARK = today's values. */
+  --link: #89CAFF;
+  --link-hover: #B0D8FF;
+  --link-workspace: #C8A8FF;
+  --link-workspace-hover: #E2CFFF;
+
+  /* Status banners / notifications (Step 5). DARK = today's values. */
+  --status-success-bg: #1E392B;
+  --status-success-accent: #6EC095;
+  --connector-connected: #38C778;   /* Figma fill_5X8HI1, the Connectors tab label */
+  --status-success-pill: #1B2B23;
+  --status-success-border: #2A4636;
+  --status-error-bg: rgba(57, 30, 30, 0.3);
+  --status-error-bg-solid: #391E1E;
+  --status-error-accent: #9F7979;
+  --status-error-pill: #2B1B1B;
+  --status-error-border: rgba(57, 30, 30, 0.6);
+  --status-critical-bg: #211919;
+  --status-update-bg: #1A2228;
+  --status-update-accent: #64B3F3;
+  --status-update-pill: #1C2C39;
+
+  /* Overlay chips that float on imagery (attachment ext badges, close circles,
+     hover action buttons, name bars). DARK = today's exact scrim values; LIGHT
+     (below) flips them to frosted white with a hairline ring. The ring is a
+     box-shadow, not a border, so dark geometry cannot shift. */
+  --overlay-chip-bg: rgba(5, 5, 5, 0.8);
+  --overlay-chip-bg-strong: rgba(5, 5, 5, 0.85);
+  --overlay-close-bg: rgba(5, 5, 5, 0.8);
+  --overlay-chip-fg: #ffffff;
+  --overlay-chip-ring: transparent;
+  /* Glass controls floating over the chat (scroll-to-bottom). The composer
+     surface, see-through, over the same 16px blur the notification stack and
+     slash menu use, plus a light top highlight and a soft lift shadow. */
+  --glass-bg: color-mix(in srgb, var(--surface-composer) 55%, transparent);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: blur(16px) saturate(140%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(0, 0, 0, 0.35);
+  --drop-overlay-bg: rgba(28, 28, 28, 0.92);      /* drag-drop hint over the composer */
+  --link-chip-bg: rgba(200, 168, 255, 0.06);      /* workspace-path chip tint */
+  --link-chip-bg-hover: rgba(200, 168, 255, 0.14);
+  --status-activity: #86DA9A;                     /* Tasks heartbeat while running */
+  --loading-veil-bg: rgba(34, 34, 34, 0.55);      /* preview dropdown loading dim */
+  --danger-strong: #FF7262;                       /* Figma danger red (delete, inline errors) */
+  --data-cell-fg: #A8A8A8;                        /* CSV/table preview cell text */
+
+  /* Tasks panel above the composer (NotificationStack). DARK = the exact
+     hexes these replace, so dark is unchanged. */
+  --task-row-bg: #1A1A1A;         /* a task row, set into the panel */
+  --substep-done-fg: #8C8C8C;     /* a finished tool call's label */
+  --substep-queued: #5E5E5E;      /* a queued tool call's ring + label */
+  /* Dismiss X on a banner: hover lifts it toward the foreground. Brighter is
+     toward it on a dark ground, darker is toward it on a light one. */
+  --notif-close-hover-filter: brightness(1.25);
+  /* The composer's "N annotations" badge. DARK = the exact values it had
+     (the selected-element tag fill, lifted a step on hover); LIGHT (below)
+     is its own lighter grey that does not change on hover, so it never reads
+     as one of the darker selected-element tags above it. */
+  --annotation-badge-bg: #2b2b2b;
+  --annotation-badge-hover-filter: brightness(1.1);
+
+  /* Accent colours that had only ever been written as hexes in components,
+     so they stayed blue (or purple) on a light page. DARK = the exact hex
+     each replaces, so dark is unchanged; LIGHT (below) maps each onto the
+     Warm Monochrome roles: primary actions are the one black button, links
+     are --link, a selected state is the neutral row. */
+  --accent-btn-bg: #2563EB;          /* Skills: save / create / edit */
+  --accent-btn-bg-hover: #1D4ED8;
+  --accent-btn-text: #FFFFFF;
+  --btn-navy-bg: #033863;            /* Settings: a connector's Connect */
+  --btn-navy-text: #D3ECFF;
+  --revision-accent: #3B82F6;        /* revision picker: pick, radio, Restore */
+  --revision-accent-hover: #2563EB;
+  --revision-icon: #60A5FA;          /* revision picker header glyph */
+  --report-accent: #3B82F6;          /* bug report: live mic, sent state */
+  --report-record-bg: #023763;       /* bug report: Record */
+  --report-record-text: #D2EBFF;
+  --report-submit-bg: #2271B1;       /* bug report: Submit */
+  --report-submit-text: var(--text-primary);
+  --inspector-active: #60A5FA;       /* composer inspector toggle, on */
+  --inspector-active-glyph: #3079FF;
+  --widget-link: #60A5FA;            /* inline widget preview: Open */
+  --widget-link-hover: #93C5FD;
+  --preview-banner-bg: #2271B1;      /* live-preview banner across the app */
+  --avatar-fallback-bg: #2271B1;     /* Settings profile initials */
+  --focus-ring-accent: #89CAFF;      /* confirm button keyboard focus */
+  --ref-note-accent: #5B93F5;        /* element reference card: its note */
+  --ref-note-bg: rgba(91, 147, 245, 0.08);
+  --badge-builtin-fg: #A78BFA;       /* Skills: Built-in badge */
+  --chip-active-bg: rgba(137, 202, 255, 0.15); /* code components: active chip */
+  --doc-link: #6C8DA8;               /* skill docs + open-file links (== --status-info) */
+  --doc-link-hover: #8AAEC9;
+}
+
+/* ============================================================
+   LIGHT MODE — "Warm Monochrome" (direction A).
+   Triggered ONLY by the manual toggle (useTheme sets
+   data-theme="light"); default is dark (data-theme="dark" or no
+   attribute), so no OS/prefers-color-scheme auto-switch.
+   Scope of this pass: the first screen. Tokens redefined here also
+   light up any surface elsewhere that already references them;
+   hardcoded surfaces stay dark until later passes tokenize them.
+   ============================================================ */
+:root[data-theme="light"] {
+  /* semantic */
+  /* Neutral ramp, Ali 24 Aug. White main content vs grey chrome (the
+     ChatGPT contrast): main canvas near absolute white #FDFDFD, cards/
+     composer pure #FFFFFF, panel/rail grey #E9E9E9, hover #E4E4E1, crisp
+     neutral hairline #E2E2DF. The grey lives on the chrome, not the
+     content, so the reading surface stays bright. */
+  --bg-base: #FDFDFD;
+  --bg-panel: #E9E9E9;
+  /* Left sidebar matches the main near-white (Ali): separation is the
+     hairline divider, not a fill, the way ChatGPT delineates its rail. */
+  --sidebar-bg: #FDFDFD;
+  --sidebar-border: #DFDFDF;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --border: #DFDFDF;
+  --border-input: #D4D4D4;
+  --text-primary: #0D0D0D;
+  --text-body: #2B2B2A;
+  --text-muted: #676767;
+  --text-dim: #8A8A88;
+  --text-placeholder: #8A8A88;
+  --text-faint: #676767;
+  --accent-green: #1A7F37;
+  --accent-orange: #BC4C00;
+  --accent-red: #CF222E;
+  /* neutral surface ramp (content card, canvas, panel, hover) */
+  --surface-canvas: #FDFDFD;
+  --surface-composer: #FFFFFF;
+  --surface-menu: #FFFFFF;
+  --surface-hover: #EAEAEA;
+
+  /* Raw palette tokens carried over from the dark-only design system.
+     17 components built after 17 Aug still reference these directly (131
+     usages), and with no light value they rendered dark inside a light
+     Command Center: the composer, the settings segmented controls and the
+     rail all stayed black. Defining them here fixes every consumer at once
+     and cannot affect dark, which keeps the definitions above.
+
+     The B scale is surfaces and the G scale is foreground. Both invert by
+     ROLE, not by value: in dark a brighter grey reads as more prominent, in
+     light a darker one does, so G3 (the brightest in dark) becomes the
+     darkest text here and G0 (the dimmest) becomes the faintest. */
+  --B0-DM: #F4F4F4;      /* deepest recess */
+  --B1_5-DM: #F7F7F7;
+  --B3-DM: #FDFDFD;      /* canvas, matches --surface-canvas */
+  --B5-DM: #FFFFFF;      /* raised card, matches --surface-composer */
+  --B6-DM: #DFDFDF;      /* hairline, matches --border-composer */
+  --B7-DM: #EAEAEA;      /* hover, matches --surface-hover */
+  --G0-DM: #8A8A88;      /* faintest, matches --text-dim */
+  --G1-DM: #676767;      /* muted, matches --text-muted */
+  --G2-DM: #2B2B2A;      /* body, matches --text-body */
+  --G3-DM: #0D0D0D;      /* primary, matches --text-primary */
+  /* Same brightness as G3 in dark (#D9D9D9); markdown.css uses it for the
+     table header label and code chips, which would be invisible on white. */
+  --W3-LM: #0D0D0D;
+  /* The same hover as the Settings tabs (--row-hover), so a segmented option
+     and a tab answer the pointer the same way. The control used to hard-code
+     the dark value, a translucent charcoal that turned muddy grey on white. */
+  --segment-hover: var(--row-hover);
+  --segment-label: #676767;          /* AA on the track and on the hover pill */
+  --border-composer: #DFDFDF;
+  --border-composer-focus: #8A8A88; /* the composer's edge while it has focus (resting #DFDFDF) */
+  --heading-welcome: #0D0D0D;
+  --control-idle-bg: #EAEAEA;
+  --control-pill-bg: #EAEAEA;
+  --surface-card: #FFFFFF;
+  --hairline-soft: #EDEDED;
+  --field-bg: #F2F2F2;
+  /* The dark status hues are pastel for a dark ground and wash out on
+     white (the amber was about 2:1); these are the same hues, deep
+     enough to read as text. */
+  --status-ok: #2F6B3E;
+  --status-warn: #8A6412;
+  --status-danger: #B42318;
+  --status-info: #3B6A8F;
+  /* The dark recess is 15% black, which on white is a solid grey slab under
+     every nested file row. Light keeps the idea at a whisper. */
+  --row-recess: rgba(0, 0, 0, 0.025);
+  /* #FFFFFF on a #FDFDFD canvas is a two-step difference: the composer had
+     no edge to speak of and read as part of the page. The grey stays on the
+     chrome as intended, so the separation comes from elevation instead. */
+  --composer-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 20px rgba(0, 0, 0, 0.05);
+  --icon-muted: #8E8E8E;
+  --icon-muted-hover: #676767;
+  --row-hover: #EAEAEA;
+  --row-active: #DFDFDF;
+  --ring-neutral: #8A8A88;
+  /* message surface, neutral tones (user pill echoes ChatGPT's grey) */
+  --bubble-user: #EEEEEE;
+  --fill_EJ8PKH: #E3EBF7;  /* Support "You" bubble: pale navy tint in light so it differs from the grey support bubble (RB-12); dark navy #1B2534 stays in dark */
+  --inline-code-bg: #ECECEC;
+  --code-bg: #F4F4F4;
+  --code-header-bg: #EDEDED;
+  --code-border: #DFDFDF;
+  /* White cards on the #FDFDFD canvas have no edge; a hairline ring (a shadow,
+     so no layout shift) gives them one. Header hover stays a whisper on white. */
+  --card-ring: 0 0 0 1px #E2E2DF;
+  --card-header-hover: #F2F2F2;
+  --modal-ring: none;            /* a light ring would draw a pale line around the dark video */
+  --code-copy-hover: rgba(0, 0, 0, 0.05);
+  /* syntax theme: GitHub Light */
+  --syn-text: #24292F;
+  --syn-keyword: #CF222E;
+  --syn-string: #0A3069;
+  --syn-number: #0550AE;
+  --syn-comment: #6E7781;
+  --syn-type: #116329;
+  --syn-function: #8250DF;
+  --syn-variable: #0550AE;
+  --syn-tag: #116329;
+  --syn-regexp: #CF222E;
+  --syn-markup-tag: #0550AE;
+  --ref-icon-hover: #24292F;
+  --connector-connected: #17803D;
+  /* buttons */
+  --btn-primary-bg: #0D0D0D;
+  --btn-primary-text: #FFFFFF;
+  /* markdown links */
+  --link: #2563EB;
+  --link-hover: #1D4ED8;
+  --link-workspace: #7C3AED;
+  --link-workspace-hover: #6D28D9;
+  /* status banners */
+  --status-success-bg: #E9F7EF;
+  --status-success-accent: #167C3E;
+  --status-success-pill: #CDEAD6;
+  --status-success-border: #BFE3CB;
+  --status-error-bg: rgba(180, 40, 40, 0.08);
+  --status-error-bg-solid: #FBEAEA;
+  --status-error-accent: #B4232A;
+  --status-error-pill: #F1D5D5;
+  --status-error-border: rgba(180, 40, 40, 0.22);
+  --status-critical-bg: #FBE3E3;
+  --status-update-bg: #EAF2FD;
+  --status-update-accent: #1D6FD6;
+  --status-update-pill: #D6E6F8;
+  /* overlay chips on imagery: frosted white, dark text, hairline ring */
+  --overlay-chip-bg: rgba(255, 255, 255, 0.88);
+  --overlay-chip-bg-strong: rgba(255, 255, 255, 0.92);
+  --overlay-close-bg: rgba(255, 255, 255, 0.92);
+  --overlay-chip-fg: #0D0D0D;
+  --overlay-chip-ring: rgba(0, 0, 0, 0.12);
+  /* glass controls: frosted white, hairline dark edge, softer shadow */
+  --glass-bg: color-mix(in srgb, var(--surface-composer) 60%, transparent);
+  --glass-border: rgba(0, 0, 0, 0.08);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 4px 16px rgba(0, 0, 0, 0.08);
+  --drop-overlay-bg: rgba(250, 250, 249, 0.94);
+  --link-chip-bg: rgba(124, 58, 237, 0.07);
+  --link-chip-bg-hover: rgba(124, 58, 237, 0.14);
+  --status-activity: #1F8A43;
+  --loading-veil-bg: rgba(250, 250, 249, 0.62);
+  --danger-strong: #CF222E;
+  --data-cell-fg: #57534E;
+  /* Tasks panel. The panel is #FFFFFF in light and so were its rows, so the
+     rows had no edge at all; in dark they sit a step down from the panel, and
+     this is that step. The sub-step greys invert by role, the way the G ramp
+     does: queued is the faintest, finished reads a step stronger. */
+  --task-row-bg: #F7F7F7;
+  --substep-done-fg: #676767;
+  --substep-queued: #8A8A88;
+  --notif-close-hover-filter: brightness(0.75);
+  --annotation-badge-bg: #EAEAEA;
+  --annotation-badge-hover-filter: none;
+  /* The hard-coded accents above, on the Warm Monochrome roles. */
+  --accent-btn-bg: var(--btn-primary-bg);
+  --accent-btn-bg-hover: #2B2B2A;
+  --accent-btn-text: var(--btn-primary-text);
+  --btn-navy-bg: var(--btn-primary-bg);
+  --btn-navy-text: var(--btn-primary-text);
+  --revision-accent: #0D0D0D;
+  --revision-accent-hover: #2B2B2A;
+  --revision-icon: var(--text-primary);
+  --report-accent: #0D0D0D;
+  --report-record-bg: var(--btn-primary-bg);
+  --report-record-text: var(--btn-primary-text);
+  --report-submit-bg: var(--btn-primary-bg);
+  --report-submit-text: var(--btn-primary-text);
+  --inspector-active: var(--text-primary);
+  --inspector-active-glyph: var(--text-primary);
+  --widget-link: var(--link);
+  --widget-link-hover: var(--link-hover);
+  --preview-banner-bg: var(--btn-primary-bg);
+  --avatar-fallback-bg: var(--bubble-user);
+  --focus-ring-accent: var(--ring-neutral);
+  --ref-note-accent: var(--status-info);
+  --ref-note-bg: rgba(59, 106, 143, 0.07);
+  --badge-builtin-fg: var(--status-update-accent);
+  --chip-active-bg: var(--row-active);
+  --doc-link: var(--status-info);
+  --doc-link-hover: #2B5577;
+  /* Brand purple (dark only until now): the Support send button and the
+     approval spinner. The monochrome primary in light. */
+  --fill_QH65CO: var(--btn-primary-bg);
+}
+
+/* ============================================================
+   ROOT RESET — Isolate from WordPress admin styles
+   ============================================================ */
+#wpos-chat-root,
+#wpchat-next-root {
+  font-family: var(--font-content);
+  font-size: 16px;
+  line-height: 1.625;
+  color: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#wpos-chat-root *,
+#wpos-chat-root *::before,
+#wpos-chat-root *::after,
+#wpchat-next-root *,
+#wpchat-next-root *::before,
+#wpchat-next-root *::after {
+  box-sizing: border-box;
+}
+
+#wpos-chat-root a,
+#wpchat-next-root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+#wpos-chat-root button:not([data-styled]),
+#wpchat-next-root button:not([data-styled]) {
+  font-family: inherit;
+  cursor: pointer;
+  background: none;
+  color: inherit;
+}
+
+#wpos-chat-root button[data-styled],
+#wpchat-next-root button[data-styled] {
+  font-family: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+/* Branding kit — buttons that carry a fill or an edge. The page resets every
+   <button> to a bare one with !important (ReactChatPage.php), so a plain
+   background class never shows; these opt back in by id + class, and the
+   buttons also carry data-styled to skip the border reset from main.tsx.
+   Colours are the app's own ramp (Figma G/B tokens), so light mode follows. */
+#wpos-chat-root .bk-mono,
+#wpchat-next-root .bk-mono {
+  font-family: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+#wpos-chat-root button.bk-surface,
+#wpchat-next-root button.bk-surface {
+  background: var(--bg-elevated) !important;
+  border: 1px solid var(--sidebar-border) !important;
+}
+/* Hover lifts the edge one step, the way every bordered card in the app does
+   (Settings, Playbook, modals: --border-input). It used --G0-DM, a text grey:
+   next to the #222 resting edge that read as a bright white outline. */
+#wpos-chat-root button.bk-surface:hover,
+#wpchat-next-root button.bk-surface:hover {
+  border-color: var(--border-input) !important;
+}
+#wpos-chat-root button.bk-nav,
+#wpchat-next-root button.bk-nav {
+  border: 0 !important;
+  color: var(--G2-DM) !important;
+}
+#wpos-chat-root button.bk-nav:hover,
+#wpchat-next-root button.bk-nav:hover {
+  color: var(--G3-DM) !important;
+}
+#wpos-chat-root button.bk-nav.bk-nav-active,
+#wpchat-next-root button.bk-nav.bk-nav-active {
+  background: var(--row-active) !important;
+  color: var(--G3-DM) !important;
+}
+#wpos-chat-root button.bk-solid,
+#wpchat-next-root button.bk-solid {
+  background: var(--G3-DM) !important;
+  color: var(--B3-DM) !important;
+}
+
+/* Scroll-to-bottom button — WP admin's `button { background: none !important }`
+   kills any inline fill, so re-assert the bubble bg + border here with
+   id-scoped specificity (1,1,1) + !important so it beats WP's bare-`button`
+   reset. Glassmorphism from the design-system glass tokens (--glass-*),
+   which flip per theme. */
+#wpos-chat-root button.ewb-scroll-bottom-btn,
+#wpchat-next-root button.ewb-scroll-bottom-btn {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-shadow) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  -webkit-backdrop-filter: var(--glass-blur) !important;
+  /* Entrance: slide up + fade in from below when it appears. Keeps the -50% X
+     so it stays horizontally centered while animating Y. */
+  animation: ewb-scroll-btn-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ewb-scroll-btn-up {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to   { opacity: 1; transform: translate(-50%, 0); }
+}
+/* Exit after a click: the reverse of the entrance, sliding down and fading
+   out while the chat slides to the bottom. No clicks while it leaves. */
+#wpos-chat-root button.ewb-scroll-bottom-btn.ewb-scroll-bottom-btn--leaving,
+#wpchat-next-root button.ewb-scroll-bottom-btn.ewb-scroll-bottom-btn--leaving {
+  animation: ewb-scroll-btn-down 220ms cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+@keyframes ewb-scroll-btn-down {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to   { opacity: 0; transform: translate(-50%, 14px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #wpos-chat-root button.ewb-scroll-bottom-btn,
+  #wpchat-next-root button.ewb-scroll-bottom-btn {
+    animation: none;
+  }
+}
+
+/* Confirm dialog buttons (ConfirmDialog). WP admin's bare-button reset
+   strips any inline or Tailwind fill, so these re-assert theirs with
+   !important. The dialog portals to <body> (to dim the WP admin bar and menu
+   too), so they are scoped to its .ewb-dialog-portal wrapper, not the chat
+   root. All tokens: light and dark follow the theme.
+     - default (Cancel): outlined, quiet
+     - --danger (Delete): danger tint with danger text, readable in both
+       themes (a solid --danger-strong fill fails contrast with white text
+       in dark)
+     - --primary: the high-emphasis fill */
+.ewb-dialog-portal button.ewb-dialog-btn {
+  height: 32px !important;
+  min-height: 0 !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-family: var(--font-geist);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1 !important;
+  cursor: pointer;
+  background: transparent !important;
+  color: var(--text-body) !important;
+  border: 1px solid var(--border-composer) !important;
+  box-shadow: none !important;
+  transition: background-color 120ms ease;
+}
+.ewb-dialog-portal button.ewb-dialog-btn:hover {
+  background: var(--surface-hover) !important;
+}
+.ewb-dialog-portal button.ewb-dialog-btn--danger {
+  background: color-mix(in srgb, var(--danger-strong) 14%, transparent) !important;
+  color: var(--danger-strong) !important;
+  border-color: transparent !important;
+}
+.ewb-dialog-portal button.ewb-dialog-btn--danger:hover {
+  background: color-mix(in srgb, var(--danger-strong) 22%, transparent) !important;
+}
+.ewb-dialog-portal button.ewb-dialog-btn--primary {
+  background: var(--btn-primary-bg) !important;
+  color: var(--btn-primary-text) !important;
+  border-color: transparent !important;
+}
+.ewb-dialog-portal button.ewb-dialog-btn--primary:hover {
+  background: var(--btn-primary-bg) !important;
+  opacity: 0.9;
+}
+/* Kill WP's blue focus ring; keyboard focus still shows a thin line. */
+.ewb-dialog-portal button.ewb-dialog-btn:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ewb-dialog-portal button.ewb-dialog-btn:focus-visible {
+  outline: 1px solid var(--text-dim) !important;
+  outline-offset: 2px !important;
+}
+/* Kill the white focus/active ring on click (WP admin + browser add an
+   outline/box-shadow on :focus). Keep the glass edge and shadow so the
+   button doesn't change on click. */
+#wpos-chat-root button.ewb-scroll-bottom-btn:focus,
+#wpchat-next-root button.ewb-scroll-bottom-btn:focus,
+#wpos-chat-root button.ewb-scroll-bottom-btn:active,
+#wpchat-next-root button.ewb-scroll-bottom-btn:active {
+  outline: none !important;
+  box-shadow: var(--glass-shadow) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+/* Keyboard focus still needs a visible cue (WCAG 2.4.7): the same thin line
+   the annotation badge uses. */
+#wpos-chat-root button.ewb-scroll-bottom-btn:focus-visible,
+#wpchat-next-root button.ewb-scroll-bottom-btn:focus-visible {
+  outline: 1px solid var(--text-dim) !important;
+  outline-offset: 0 !important;
+  box-shadow: var(--glass-shadow) !important;
+  border: 1px solid var(--glass-border) !important;
+}
+
+/* Files-panel kebab menu rows — Figma 5396:27524/27525/27526. Colors
+   live here (not inline) because WP admin's button reset above forces
+   `color: inherit` on data-styled buttons, which would defeat any
+   inline color. `!important` keeps the rest/hover colors stable.
+     - Rest (non-danger):  var(--text-muted) (G2-DM)
+     - Hover (non-danger): var(--text-body) (G3-DM, brighter)
+     - Rest (danger):      var(--accent-red) (Figma fill_KSCIDQ) — always red
+     - Hover (danger):     var(--accent-red) (same, no shift on hover)
+   Icons inherit row text color via `currentColor`, so the glyph
+   matches its label automatically. */
+#wpos-chat-root .ewb-menu-row,
+#wpchat-next-root .ewb-menu-row {
+  color: var(--text-muted) !important;
+  transition: color 120ms;
+}
+
+/* "Questions for you" modal close (X) — Figma G1-DM #797979, hover var(--text-body).
+   The icon is a plain <button> whose SVG path uses stroke=currentColor; on the
+   live WP admin page a core stylesheet rule was overriding both inline color
+   and Tailwind text-[] classes, painting the X white. An id+class !important
+   rule (higher specificity than `#wpos-chat-root button`) pins it. */
+#wpos-chat-root .ewb-question-close,
+#wpchat-next-root .ewb-question-close {
+  color: #797979 !important;
+  transition: color 120ms;
+}
+#wpos-chat-root .ewb-question-close:hover,
+#wpchat-next-root .ewb-question-close:hover {
+  color: var(--text-body) !important;
+}
+
+/* Code-search result line rows (Site Tree "find in files"). Hover tint so
+   the matching lines read as clickable; WP admin's button reset means the
+   background must be set with !important here rather than inline. */
+#wpos-chat-root .ewb-codesearch-row:hover,
+#wpchat-next-root .ewb-codesearch-row:hover,
+#wpos-chat-root .ewb-codesearch-row:focus-visible,
+#wpchat-next-root .ewb-codesearch-row:focus-visible {
+  background: var(--surface-hover) !important;
+}
+
+#wpos-chat-root .ewb-menu-row:hover,
+#wpchat-next-root .ewb-menu-row:hover,
+#wpos-chat-root .ewb-menu-row:focus-visible,
+#wpchat-next-root .ewb-menu-row:focus-visible {
+  color: var(--text-body) !important;
+}
+
+#wpos-chat-root .ewb-menu-row--danger,
+#wpchat-next-root .ewb-menu-row--danger,
+#wpos-chat-root .ewb-menu-row--danger:hover,
+#wpchat-next-root .ewb-menu-row--danger:hover,
+#wpos-chat-root .ewb-menu-row--danger:focus-visible,
+#wpchat-next-root .ewb-menu-row--danger:focus-visible {
+  color: var(--accent-red) !important;
+}
+
+/* Right-panel keep-alive slots — an inactive tab stays mounted under
+   `visibility: hidden` so its iframes and state survive a tab switch.
+   CSS `visibility: visible` on a DESCENDANT overrides a hidden ancestor,
+   so any panel that set it to mean "not hidden by my own state" kept
+   painting on top of the tab actually on screen — the Site tree preview
+   floating over the launcher, the Preview header's search pill landing on
+   the Site tree's search row. Those are fixed at the source (they now leave
+   the property unset so it inherits); this forces the invariant for
+   everything inside a hidden slot so the next one can't reintroduce it. */
+#wpos-chat-root .ewb-rp-slot[aria-hidden='true'] *,
+#wpchat-next-root .ewb-rp-slot[aria-hidden='true'] * {
+  visibility: inherit !important;
+}
+
+/* Doc preview card — "Open file" footer link. Needs `!important` to
+   beat WP admin's `button[data-styled] { color: inherit }` reset which
+   strips the inline color. The arrow icon inherits via currentColor.
+   Background var(--surface-composer) (B5-DM) — strip below the content area. */
+/* The composer's "N annotations" badge: its own fill, and a hover that is a
+   step brighter in dark and no change at all in light (see the tokens). */
+#wpos-chat-root .ewb-annotation-badge,
+#wpchat-next-root .ewb-annotation-badge {
+  background-color: var(--annotation-badge-bg);
+}
+#wpos-chat-root .ewb-annotation-badge:hover,
+#wpchat-next-root .ewb-annotation-badge:hover {
+  filter: var(--annotation-badge-hover-filter);
+}
+
+#wpos-chat-root .ewb-doc-open-file,
+#wpchat-next-root .ewb-doc-open-file {
+  color: var(--doc-link) !important;
+  background-color: var(--surface-composer) !important;
+}
+
+#wpos-chat-root .ewb-doc-open-file:hover,
+#wpchat-next-root .ewb-doc-open-file:hover {
+  color: var(--doc-link-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+
+/* Files panel rows — WP admin's button :focus / :active rules use
+   !important to paint a white background + blue outline, which leaks
+   through inline styles. Scope a hard reset to kill those states only
+   (:hover is intentionally left out so the inline hover bg used by
+   menu items still works). */
+#wpos-chat-root button.ewb-files-btn:focus,
+#wpchat-next-root button.ewb-files-btn:focus,
+#wpos-chat-root button.ewb-files-btn:active,
+#wpchat-next-root button.ewb-files-btn:active,
+#wpos-chat-root button.ewb-files-btn:focus-visible,
+#wpchat-next-root button.ewb-files-btn:focus-visible {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: inherit !important;
+}
+
+/* Non-active rows: keep transparent under focus/active so the WP admin
+   white flash doesn't leak through. */
+#wpos-chat-root button.ewb-files-btn:not(.ewb-files-btn--active):focus,
+#wpchat-next-root button.ewb-files-btn:not(.ewb-files-btn--active):focus,
+#wpos-chat-root button.ewb-files-btn:not(.ewb-files-btn--active):active,
+#wpchat-next-root button.ewb-files-btn:not(.ewb-files-btn--active):active,
+#wpos-chat-root button.ewb-files-btn:not(.ewb-files-btn--active):focus-visible,
+#wpchat-next-root button.ewb-files-btn:not(.ewb-files-btn--active):focus-visible {
+  background-color: transparent !important;
+}
+
+/* Files panel category rows (Images/Videos/Audio/Fonts/Docs) — same hover
+   tint as NewTabLauncher's .ewb-launcher-row above (var(--surface-composer) / B5-DM), so
+   the two category lists read as the same design pattern. Excludes the
+   active row, which keeps its own var(--surface-canvas) highlight regardless of hover. */
+#wpos-chat-root button.ewb-files-btn:not(.ewb-files-btn--active):hover,
+#wpchat-next-root button.ewb-files-btn:not(.ewb-files-btn--active):hover {
+  background-color: var(--surface-hover) !important;
+}
+
+/* Active row keeps the B3.5-DM highlight across focus/active too. */
+#wpos-chat-root button.ewb-files-btn.ewb-files-btn--active,
+#wpchat-next-root button.ewb-files-btn.ewb-files-btn--active,
+#wpos-chat-root button.ewb-files-btn.ewb-files-btn--active:hover,
+#wpchat-next-root button.ewb-files-btn.ewb-files-btn--active:hover,
+#wpos-chat-root button.ewb-files-btn.ewb-files-btn--active:focus,
+#wpchat-next-root button.ewb-files-btn.ewb-files-btn--active:focus,
+#wpos-chat-root button.ewb-files-btn.ewb-files-btn--active:active,
+#wpchat-next-root button.ewb-files-btn.ewb-files-btn--active:active,
+#wpos-chat-root button.ewb-files-btn.ewb-files-btn--active:focus-visible,
+#wpchat-next-root button.ewb-files-btn.ewb-files-btn--active:focus-visible {
+  background-color: var(--row-active) !important;
+}
+
+/* Pill buttons: allow border to show (overrides WordPress admin !important resets) */
+#wpos-chat-root button.pill-border,
+#wpchat-next-root button.pill-border {
+  border: 1px solid var(--border) !important;
+}
+
+/* Support-panel filter tabs (All / Open / Resolved) — segmented pill control.
+   The buttons sit inside a recessed B5-DM track; the active one reads as a
+   raised, lighter B6-DM chip. WP admin paints button text/background/:focus
+   with !important, so we own every visual here (and use two-class specificity
+   below to beat the `button { color: inherit !important }` @layer reset). */
+#wpos-chat-root button.ewb-support-tab,
+#wpchat-next-root button.ewb-support-tab {
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  /* Neutralise WP admin's button box-model (it forces min-height/padding via
+     !important) so all three tabs are exactly the row height with no internal
+     gap — the active chip then fills the bar edge-to-edge. */
+  min-height: 0 !important;
+  height: 100% !important;
+  padding: 0 !important;
+  line-height: 1 !important;
+  box-sizing: border-box !important;
+}
+/* Two-class specificity (:not(.is-active)) is required to beat the plugin's
+   `#wpos-chat-root button { color: inherit !important }` reset under the
+   page's CSS @layers — a single-class rule loses and the tab inherits var(--text-body). */
+#wpos-chat-root button.ewb-support-tab:not(.is-active),
+#wpchat-next-root button.ewb-support-tab:not(.is-active) {
+  color: var(--G1-DM) !important;          /* inactive: dim grey */
+}
+#wpos-chat-root button.ewb-support-tab:not(.is-active):hover,
+#wpchat-next-root button.ewb-support-tab:not(.is-active):hover {
+  color: var(--text-muted) !important;          /* inactive hover: a touch brighter */
+  background: var(--border-composer) !important;      /* faint fill on hover */
+}
+#wpos-chat-root button.ewb-support-tab.is-active,
+#wpchat-next-root button.ewb-support-tab.is-active,
+#wpos-chat-root button.ewb-support-tab.is-active:hover,
+#wpchat-next-root button.ewb-support-tab.is-active:hover {
+  color: var(--W-GM) !important;           /* active: bright white */
+  background: var(--border-composer) !important;      /* active: raised lighter chip */
+  box-shadow: 0 1px 2px rgba(0,0,0,0.28) !important;
+}
+
+/* Support-panel footer "New ticket" button. Borderless at rest; hover mirrors
+   the ticket-list / message-card rows — a transparent base that fills with
+   --B3_5-DM. Lives here (not inline) because WP admin's button reset forces
+   `border: none`/`background: none` with !important, so we must reassert both
+   with !important + id/class specificity to win. */
+#wpos-chat-root button.ewb-new-ticket-btn,
+#wpchat-next-root button.ewb-new-ticket-btn {
+  border: none !important;
+}
+#wpos-chat-root button.ewb-new-ticket-btn:hover,
+#wpchat-next-root button.ewb-new-ticket-btn:hover {
+  background: var(--surface-canvas) !important;
+  background-color: var(--surface-canvas) !important;
+}
+
+/* ============================================================
+   Skills .md viewer — render the cherry-markdown preview as a clean
+   document "page" (PDF-view style): a centered card on the dark panel
+   with readable doc typography + table styling. Scoped to .ewb-skill-doc
+   so it only affects the SkillViewerPanel read view, not edit mode.
+   ============================================================ */
+#wpos-chat-root .ewb-skill-doc,
+#wpos-chat-root .ewb-skill-doc .cherry,
+#wpos-chat-root .ewb-skill-doc .cherry-previewer {
+  background: transparent !important;   /* panel bg (var(--surface-canvas)) shows behind the page */
+}
+#wpos-chat-root .ewb-skill-doc .cherry-previewer {
+  padding: 20px !important;             /* gutter around the page card */
+  overflow-y: auto !important;
+  box-sizing: border-box !important;
+}
+/* The page card itself */
+#wpos-chat-root .ewb-skill-doc .cherry-markdown {
+  max-width: 760px !important;
+  margin: 0 auto !important;
+  background: transparent !important;   /* use the panel's design-system bg (B3.5-DM var(--surface-canvas)), not a separate block */
+  border: 0 !important;                 /* no card border / radius — flat doc on the panel */
+  border-radius: 0 !important;
+  padding: 32px 36px !important;
+  color: var(--text-body) !important;
+  font-family: 'Geist', 'Inter', system-ui, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
+/* Headings */
+#wpos-chat-root .ewb-skill-doc .cherry-markdown h1 {
+  color: var(--text-primary) !important; font-size: 22px !important; font-weight: 700 !important;
+  line-height: 1.25 !important; margin: 0 0 6px !important; padding: 0 0 12px !important;
+  border: 0 !important; border-bottom: 1px solid var(--surface-hover) !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown h2 {
+  color: var(--text-primary) !important; font-size: 15px !important; font-weight: 700 !important;
+  letter-spacing: 0.02em !important; margin: 24px 0 8px !important; padding: 0 !important; border: 0 !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown h3,
+#wpos-chat-root .ewb-skill-doc .cherry-markdown h4 {
+  color: var(--text-body) !important; font-size: 13.5px !important; font-weight: 600 !important;
+  margin: 18px 0 6px !important; padding: 0 !important; border: 0 !important;
+}
+/* Body + lists */
+#wpos-chat-root .ewb-skill-doc .cherry-markdown p,
+#wpos-chat-root .ewb-skill-doc .cherry-markdown li {
+  color: var(--text-body) !important; font-size: 14px !important; line-height: 1.65 !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown p { margin: 0 0 12px !important; }
+#wpos-chat-root .ewb-skill-doc .cherry-markdown ul,
+#wpos-chat-root .ewb-skill-doc .cherry-markdown ol { margin: 0 0 12px !important; padding-inline-start: 22px !important; }
+#wpos-chat-root .ewb-skill-doc .cherry-markdown a { color: var(--doc-link) !important; text-decoration: none !important; }
+#wpos-chat-root .ewb-skill-doc .cherry-markdown a:hover { text-decoration: underline !important; }
+#wpos-chat-root .ewb-skill-doc .cherry-markdown hr {
+  border: 0 !important; border-top: 1px solid var(--surface-hover) !important; margin: 20px 0 !important; height: 0 !important; background: transparent !important;
+}
+/* Tables — header band + cell dividers, like the report table in the design */
+#wpos-chat-root .ewb-skill-doc .cherry-markdown table {
+  width: 100% !important; border-collapse: collapse !important; margin: 14px 0 16px !important;
+  font-size: 13px !important; border: 1px solid var(--border-input) !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown th {
+  background: var(--border-composer) !important; color: var(--text-body) !important; font-weight: 600 !important;
+  text-align: start !important; padding: 9px 12px !important; border: 1px solid var(--border-input) !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown td {
+  color: var(--text-body) !important; padding: 9px 12px !important; border: 1px solid var(--border-input) !important;
+}
+/* Inline code + code blocks */
+#wpos-chat-root .ewb-skill-doc .cherry-markdown :not(pre) > code {
+  background: var(--border-composer) !important; color: var(--text-body) !important; padding: 1px 5px !important;
+  border-radius: 4px !important; font-size: 12.5px !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown pre {
+  background: var(--code-bg) !important; border: 1px solid var(--surface-hover) !important; border-radius: 8px !important; padding: 12px 14px !important;
+}
+#wpos-chat-root .ewb-skill-doc .cherry-markdown blockquote {
+  border-inline-start: 3px solid var(--border-input) !important; color: var(--text-muted) !important; margin: 0 0 12px !important; padding-block: 2px !important; padding-inline: 14px 0 !important;
+}
+
+/* ── Skills EDIT mode — present the editor as the SAME clean document
+   "page" as the read view (.ewb-skill-doc), so clicking Edit keeps the
+   identical page layout and just makes it editable, instead of dropping
+   into cherry's code-editor chrome (toolbar + line-number gutter +
+   monospace source on a different bg). Mirrors .ewb-skill-doc: no chrome,
+   panel background, Geist body type, same 32px/36px page padding. ── */
+#wpos-chat-root .ewb-skill-edit,
+#wpos-chat-root .ewb-skill-edit .cherry,
+#wpos-chat-root .ewb-skill-edit .cherry-editor {
+  background: transparent !important;   /* panel bg (var(--surface-canvas)) shows through, like the doc */
+  border: 0 !important;
+}
+/* Hide cherry's formatting toolbar — the read view has no chrome, so neither
+   should edit; this is the biggest part of the "different UI" mismatch. */
+#wpos-chat-root .ewb-skill-edit .cherry-toolbar { display: none !important; }
+/* Editor surface = the document page: transparent bg, no border, and the
+   SAME Geist doc typography as .ewb-skill-doc .cherry-markdown. */
+#wpos-chat-root .ewb-skill-edit .CodeMirror,
+#wpos-chat-root .ewb-skill-edit .CodeMirror-scroll {
+  background: transparent !important;
+  color: var(--text-body) !important;
+  border: 0 !important;
+  font-family: 'Geist', 'Inter', system-ui, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
+/* Drop the line-number gutter so text starts flush like the rendered doc. */
+#wpos-chat-root .ewb-skill-edit .CodeMirror-gutters { display: none !important; }
+#wpos-chat-root .ewb-skill-edit .CodeMirror-sizer { margin-left: 0 !important; }
+/* Same page gutters as the doc card (.cherry-markdown padding 32px 36px). */
+#wpos-chat-root .ewb-skill-edit .CodeMirror-lines { padding: 32px 36px !important; }
+#wpos-chat-root .ewb-skill-edit .CodeMirror-cursor { border-left-color: var(--text-body) !important; }
+/* Light markdown-source accents, tuned to the doc palette. */
+#wpos-chat-root .ewb-skill-edit .cm-header { color: var(--text-primary) !important; font-weight: 700 !important; }
+#wpos-chat-root .ewb-skill-edit .cm-string,
+#wpos-chat-root .ewb-skill-edit .cm-link,
+#wpos-chat-root .ewb-skill-edit .cm-url { color: var(--doc-link) !important; }
+
+/* Skills-panel header chips (Categories + search container) — Figma
+   5717:1914/15. WP admin paints button :focus / :active with a white
+   background using !important, which would strip the B5-DM fill the
+   moment the user clicks or tabs onto the Categories chip. Force the
+   fill across all interactive states. */
+/* Connector search input placeholder — Figma 5506:1771 specifies G1-DM
+   (#797979) for the placeholder, but the global rule (line ~465) paints
+   it #6e6e73. Pin per-input via this class so we don't shift every
+   other placeholder in the app. */
+#wpos-chat-root .ewb-connector-search-input::placeholder,
+#wpchat-next-root .ewb-connector-search-input::placeholder {
+  color: #797979;
+  opacity: 1;
+}
+
+#wpos-chat-root .ewb-skills-categories,
+#wpchat-next-root .ewb-skills-categories,
+#wpos-chat-root .ewb-skills-categories:hover,
+#wpchat-next-root .ewb-skills-categories:hover,
+#wpos-chat-root .ewb-skills-categories:focus,
+#wpchat-next-root .ewb-skills-categories:focus,
+#wpos-chat-root .ewb-skills-categories:active,
+#wpchat-next-root .ewb-skills-categories:active,
+#wpos-chat-root .ewb-skills-categories:focus-visible,
+#wpchat-next-root .ewb-skills-categories:focus-visible {
+  background-color: var(--surface-composer) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  /* WP admin's `button[data-styled] { color: inherit }` reset
+     (see line ~155 above) was clobbering the inline color on this
+     chip in some contexts, leaving the "Categories" label + filter
+     icon painted in whatever the surrounding text color happens
+     to be. Pin G1-DM (#797979) here so both the label and the
+     `currentColor`-stroke icon stay in the right grey. */
+  color: #797979 !important;
+}
+/* Light mode: --surface-composer is #FFFFFF, so the Categories pill was
+   invisible on the near-white panel. Match it to the search field's fill
+   (--surface-hover). Scoped to light so the dark chip keeps its B5-DM look.
+   Higher specificity than the base rule above, so it wins all states. */
+:root[data-theme="light"] #wpos-chat-root .ewb-skills-categories,
+:root[data-theme="light"] #wpchat-next-root .ewb-skills-categories {
+  background-color: var(--surface-hover) !important;
+}
+
+/* Skills-panel Categories dropdown rows (Content / Research /
+   Productivity / Forms + the optional All reset). Same WP-admin
+   reset story as the chip above — inline color was being inherited
+   away. Pin G1-DM (#797979) so every row renders in the dim grey
+   Atif specified. */
+#wpos-chat-root .ewb-skills-category-row,
+#wpchat-next-root .ewb-skills-category-row,
+#wpos-chat-root .ewb-skills-category-row:hover,
+#wpchat-next-root .ewb-skills-category-row:hover,
+#wpos-chat-root .ewb-skills-category-row:focus,
+#wpchat-next-root .ewb-skills-category-row:focus,
+#wpos-chat-root .ewb-skills-category-row:focus-visible,
+#wpchat-next-root .ewb-skills-category-row:focus-visible {
+  color: #797979 !important;
+}
+
+/* Skills catalog card hover — match the Connectors tab's row hover
+   (border brightens to var(--border-input) on hover). #631 visual-parity. */
+#wpos-chat-root .ewb-skill-card:hover,
+#wpchat-next-root .ewb-skill-card:hover {
+  border-color: var(--border-input) !important;
+}
+
+/* Expanded task list — scrollable but the scrollbar is hidden. */
+#wpos-chat-root .ewb-task-list,
+#wpchat-next-root .ewb-task-list { scrollbar-width: none; -ms-overflow-style: none; }
+#wpos-chat-root .ewb-task-list::-webkit-scrollbar,
+#wpchat-next-root .ewb-task-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* Banner dismiss X hover (NotificationStack). The filter is a token so the
+   hover moves the X toward the foreground on either ground. */
+#wpos-chat-root .ewb-notif-close:hover,
+#wpchat-next-root .ewb-notif-close:hover {
+  filter: var(--notif-close-hover-filter);
+}
+
+/* Tasks-row pill (notification stack) — kill WP admin's white focus/active
+   outline + box-shadow ring; pin the border so clicking never flashes white. */
+#wpos-chat-root .ewb-task-pill,
+#wpchat-next-root .ewb-task-pill,
+#wpos-chat-root .ewb-task-pill:hover,
+#wpchat-next-root .ewb-task-pill:hover,
+#wpos-chat-root .ewb-task-pill:focus,
+#wpchat-next-root .ewb-task-pill:focus,
+#wpos-chat-root .ewb-task-pill:active,
+#wpchat-next-root .ewb-task-pill:active,
+#wpos-chat-root .ewb-task-pill:focus-visible,
+#wpchat-next-root .ewb-task-pill:focus-visible {
+  background-color: var(--surface-composer) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: var(--border-composer) !important;
+}
+
+/* Playbook — strip WP admin's default <button> border + focus ring so the
+   flat, borderless action buttons and chips render with no outline. The panel
+   is fully neutral, so depth comes from the B/G fills, never an outline. */
+#wpos-chat-root .ewb-playbook button,
+#wpchat-next-root .ewb-playbook button,
+#wpos-chat-root .ewb-playbook button:hover,
+#wpchat-next-root .ewb-playbook button:hover,
+#wpos-chat-root .ewb-playbook button:focus,
+#wpchat-next-root .ewb-playbook button:focus,
+#wpos-chat-root .ewb-playbook button:active,
+#wpchat-next-root .ewb-playbook button:active,
+#wpos-chat-root .ewb-playbook button:focus-visible,
+#wpchat-next-root .ewb-playbook button:focus-visible {
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+/* Playbook memory filter. WP admin's `button { background: none !important }`
+   eats inline backgrounds, so the field fill and the menu row hover are
+   pinned here. --field-bg is the search box's token, so the two read as one
+   control in both themes. */
+#wpos-chat-root .ewb-playbook button.ewb-pb-filter,
+#wpchat-next-root .ewb-playbook button.ewb-pb-filter {
+  background-color: var(--field-bg) !important;
+}
+#wpos-chat-root .ewb-playbook button.ewb-pb-filter:hover,
+#wpchat-next-root .ewb-playbook button.ewb-pb-filter:hover,
+#wpos-chat-root .ewb-playbook button.ewb-pb-menu-row:hover,
+#wpchat-next-root .ewb-playbook button.ewb-pb-menu-row:hover {
+  background-color: var(--surface-hover) !important;
+}
+
+/* "Review in Playbook" on the chat card listing what a turn sent to the
+   Playbook. Pinned for the same reason: WP admin's button reset eats inline
+   backgrounds. */
+#wpos-chat-root button.pb-chat-review,
+#wpchat-next-root button.pb-chat-review,
+#wpos-chat-root a.pb-chat-review,
+#wpchat-next-root a.pb-chat-review {
+  background-color: var(--surface-hover) !important;
+}
+#wpos-chat-root button.pb-chat-review:hover,
+#wpchat-next-root button.pb-chat-review:hover,
+#wpos-chat-root a.pb-chat-review:hover,
+#wpchat-next-root a.pb-chat-review:hover {
+  background-color: var(--border-input) !important;
+}
+
+/* Playbook action buttons (Add to Decisions / Dismiss / Confirm / etc.) — pin
+   the fill + text colour so they render as real buttons. WP admin's button
+   background reset was stripping the inline fill, leaving them looking like
+   plain text. */
+#wpos-chat-root .ewb-playbook .pb-btn-primary,
+#wpchat-next-root .ewb-playbook .pb-btn-primary,
+#wpos-chat-root .ewb-playbook .pb-btn-primary:hover,
+#wpchat-next-root .ewb-playbook .pb-btn-primary:hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-muted) !important;
+}
+/* Always / Usually / Maybe chips: the chosen one is clearly marked (a
+   stronger fill, the body colour and an edge). Here, not inline, because WP
+   admin resets an inline button background. */
+#wpos-chat-root .ewb-playbook .pb-strength,
+#wpchat-next-root .ewb-playbook .pb-strength {
+  background: var(--surface-hover) !important;
+  color: var(--text-dim) !important;
+  border: 1px solid transparent !important;
+}
+#wpos-chat-root .ewb-playbook .pb-strength.is-on,
+#wpchat-next-root .ewb-playbook .pb-strength.is-on {
+  background: var(--border-input) !important;
+  color: var(--text-body) !important;
+  border-color: var(--text-dim) !important;
+}
+
+#wpos-chat-root .ewb-playbook .pb-btn-ghost,
+#wpchat-next-root .ewb-playbook .pb-btn-ghost,
+#wpos-chat-root .ewb-playbook .pb-btn-ghost:hover,
+#wpchat-next-root .ewb-playbook .pb-btn-ghost:hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Skills-panel pills (Install button on each card). WP admin overlays
+   a blue :focus / :active outline + box-shadow with !important on
+   every button. Pin a quiet stroke (B7-DM var(--surface-hover)) so the pill's own
+   border stays put and WP admin's focus ring never paints. */
+#wpos-chat-root .ewb-skills-pill,
+#wpchat-next-root .ewb-skills-pill,
+#wpos-chat-root .ewb-skills-pill:hover,
+#wpchat-next-root .ewb-skills-pill:hover,
+#wpos-chat-root .ewb-skills-pill:focus,
+#wpchat-next-root .ewb-skills-pill:focus,
+#wpos-chat-root .ewb-skills-pill:active,
+#wpchat-next-root .ewb-skills-pill:active,
+#wpos-chat-root .ewb-skills-pill:focus-visible,
+#wpchat-next-root .ewb-skills-pill:focus-visible {
+  background-color: var(--border-composer) !important;
+  border-color: var(--surface-hover) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Inline "+ New skill" row at the top of the cards list — uses a
+   dashed B6-DM border on transparent so it needs its own defense. */
+#wpos-chat-root .ewb-skills-new-row,
+#wpchat-next-root .ewb-skills-new-row,
+#wpos-chat-root .ewb-skills-new-row:hover,
+#wpchat-next-root .ewb-skills-new-row:hover,
+#wpos-chat-root .ewb-skills-new-row:focus,
+#wpchat-next-root .ewb-skills-new-row:focus,
+#wpos-chat-root .ewb-skills-new-row:active,
+#wpchat-next-root .ewb-skills-new-row:active,
+#wpos-chat-root .ewb-skills-new-row:focus-visible,
+#wpchat-next-root .ewb-skills-new-row:focus-visible {
+  background-color: transparent !important;
+  border-style: dashed !important;
+  border-color: var(--border-composer) !important;
+  border-width: 1px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Kebab dots button on each skill card — strip the WP admin blue
+   focus ring so it doesn't flash when the user clicks the dots. */
+#wpos-chat-root .ewb-skills-kebab,
+#wpchat-next-root .ewb-skills-kebab,
+#wpos-chat-root .ewb-skills-kebab:hover,
+#wpchat-next-root .ewb-skills-kebab:hover,
+#wpos-chat-root .ewb-skills-kebab:focus,
+#wpchat-next-root .ewb-skills-kebab:focus,
+#wpos-chat-root .ewb-skills-kebab:active,
+#wpchat-next-root .ewb-skills-kebab:active,
+#wpos-chat-root .ewb-skills-kebab:focus-visible,
+#wpchat-next-root .ewb-skills-kebab:focus-visible {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#wpos-chat-root button.pill-border:hover,
+#wpchat-next-root button.pill-border:hover {
+  border-color: var(--border-input) !important;
+}
+
+/* Code panel action buttons — override global button reset */
+#wpos-chat-root button.code-btn,
+#wpchat-next-root button.code-btn {
+  border: none !important;
+  background: var(--bg-panel) !important;
+  background-color: var(--bg-panel) !important;
+}
+
+#wpos-chat-root button.code-btn-delete,
+#wpchat-next-root button.code-btn-delete {
+  border: none !important;
+  background: rgba(255, 114, 98, 0.07) !important;
+  background-color: rgba(255, 114, 98, 0.07) !important;
+  color: #ff7262 !important;
+}
+
+#wpos-chat-root button.code-menu-delete,
+#wpchat-next-root button.code-menu-delete {
+  color: #ff7262 !important;
+}
+
+#wpos-chat-root button.code-menu-item,
+#wpchat-next-root button.code-menu-item {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+#wpos-chat-root button.code-menu-item:hover,
+#wpchat-next-root button.code-menu-item:hover,
+#wpos-chat-root button.code-menu-item-active,
+#wpchat-next-root button.code-menu-item-active {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+}
+
+#wpos-chat-root button.code-btn-copy,
+#wpchat-next-root button.code-btn-copy {
+  border: none !important;
+  background: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#wpos-chat-root button.code-btn-upload,
+#wpchat-next-root button.code-btn-upload {
+  background: var(--bg-panel) !important;
+  background-color: var(--bg-panel) !important;
+  border: 1px solid var(--border-input) !important;
+}
+
+#wpos-chat-root button.code-btn-details,
+#wpchat-next-root button.code-btn-details {
+  border: none !important;
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+
+/* MCP tool chip. WP admin resets button backgrounds with !important, so the
+   fill/border must be forced here (a Tailwind bg-[] class alone gets stripped).
+   var(--border-composer) fill by DEFAULT; hover repeats the same values so there is no visual
+   change between rest and hover (WP admin's button:hover reset would otherwise
+   strip the background). */
+#wpos-chat-root button.ewb-tool-tag,
+#wpchat-next-root button.ewb-tool-tag,
+#wpos-chat-root button.ewb-tool-tag:hover,
+#wpchat-next-root button.ewb-tool-tag:hover,
+#wpos-chat-root button.ewb-tool-tag:focus,
+#wpchat-next-root button.ewb-tool-tag:focus {
+  background: var(--surface-canvas) !important;
+  background-color: var(--surface-canvas) !important;
+  border: 1px solid var(--surface-canvas) !important;
+}
+
+/* Portal dropdown — renders at document.body, outside #wpos-chat-root */
+.code-dropdown-portal {
+  background: var(--border) !important;
+  background-color: var(--border) !important;
+  border: 1px solid var(--border-input) !important;
+  box-shadow: none !important;
+}
+
+.code-dropdown-portal button {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-body) !important;
+}
+
+.code-dropdown-portal button:hover {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+}
+
+.code-dropdown-portal button.code-menu-delete {
+  color: #ff7262 !important;
+}
+
+#wpos-chat-root input,
+#wpos-chat-root textarea,
+#wpos-chat-root select,
+#wpchat-next-root input,
+#wpchat-next-root textarea,
+#wpchat-next-root select {
+  font-family: inherit;
+  border: none !important;
+  outline: none !important;
+  background: none !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Chat-input composer textarea — opt out of the global Reddit-Sans
+   inherit. The PHP wp_add_inline_style in src/Admin/ReactChatPage.php
+   forces `font-family: inherit !important` on every textarea (so WP's
+   admin css can't bleed in), which also overpowers any per-component
+   inline fontFamily. Targeting `.ewb-chat-input-textarea` with the same
+   `!important` weight + class specificity wins and restores Geist for
+   the composer specifically. */
+#wpos-chat-root textarea.ewb-chat-input-textarea,
+#wpchat-next-root textarea.ewb-chat-input-textarea {
+  font-family: var(--font-geist) !important;
+}
+
+/* Composer focus. Clicking into the prompt box changed nothing on screen: the caret was transparent in the welcome state
+   and no edge moved. The card's edge now lifts to the design system's quiet input edge (--border-input: the same one
+   Settings fields, the language picker and the Design System prompt bar use; never white) while the prompt box has focus,
+   and the caret is the real one in every state. */
+.ewb-composer-card:focus-within {
+  border-color: var(--border-composer-focus);
+}
+
+#wpos-chat-root input::placeholder,
+#wpos-chat-root textarea::placeholder,
+#wpchat-next-root input::placeholder,
+#wpchat-next-root textarea::placeholder {
+  color: var(--text-placeholder);
+  opacity: 1;
+}
+
+/* Override browser autofill — kills the white/blue bg Chrome injects */
+#wpos-chat-root input:-webkit-autofill,
+#wpos-chat-root input:-webkit-autofill:hover,
+#wpos-chat-root input:-webkit-autofill:focus,
+#wpos-chat-root input:-webkit-autofill:active,
+#wpos-chat-root textarea:-webkit-autofill,
+#wpchat-next-root input:-webkit-autofill,
+#wpchat-next-root input:-webkit-autofill:hover,
+#wpchat-next-root input:-webkit-autofill:focus,
+#wpchat-next-root input:-webkit-autofill:active,
+#wpchat-next-root textarea:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px transparent inset !important;
+  -webkit-text-fill-color: inherit !important;
+  background-color: transparent !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ============================================================
+   SCROLLBAR — Figma: var(--bg-panel), 5px wide, 13px radius
+   ============================================================ */
+#wpos-chat-root ::-webkit-scrollbar,
+#wpchat-next-root ::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+#wpos-chat-root ::-webkit-scrollbar-track,
+#wpchat-next-root ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#wpos-chat-root ::-webkit-scrollbar-thumb,
+/* The thumb used --bg-panel, the same colour as the panel itself, so in dark
+   mode a horizontal scrollbar (Site identity tabs) was invisible. */
+#wpchat-next-root ::-webkit-scrollbar-thumb {
+  background: var(--G0-DM);
+  border-radius: var(--radius-lg);
+}
+
+#wpos-chat-root ::-webkit-scrollbar-thumb:hover,
+#wpchat-next-root ::-webkit-scrollbar-thumb:hover {
+  background: var(--G1-DM);
+}
+
+#wpos-chat-root,
+#wpchat-next-root {
+  scrollbar-width: thin;
+  scrollbar-color: var(--G0-DM) transparent;
+}
+
+/* ============================================================
+   WORDPRESS ADMIN ISOLATION — Override leaking WP styles
+   ============================================================ */
+#wpos-chat-root h1,
+#wpos-chat-root h2,
+#wpos-chat-root h3,
+#wpos-chat-root h4,
+#wpos-chat-root h5,
+#wpos-chat-root h6,
+#wpchat-next-root h1,
+#wpchat-next-root h2,
+#wpchat-next-root h3,
+#wpchat-next-root h4,
+#wpchat-next-root h5,
+#wpchat-next-root h6 {
+  font-family: var(--font-content);
+  font-size: unset;
+  color: var(--text-primary);
+  padding: 0;
+  margin: 0;
+  line-height: 1.3;
+}
+
+#wpos-chat-root p,
+#wpchat-next-root p {
+  font-family: var(--font-content);
+  font-size: inherit;
+  line-height: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+#wpos-chat-root ul,
+#wpos-chat-root ol,
+#wpchat-next-root ul,
+#wpchat-next-root ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#wpos-chat-root img,
+#wpos-chat-root svg,
+#wpchat-next-root img,
+#wpchat-next-root svg {
+  display: inline-block;
+  vertical-align: middle;
+}
+
+/* Override WordPress admin focus styles (WP uses textarea:focus with box-shadow/border-color) */
+#wpos-chat-root input:focus,
+#wpos-chat-root textarea:focus,
+#wpos-chat-root select:focus,
+#wpos-chat-root button:focus,
+#wpchat-next-root input:focus,
+#wpchat-next-root textarea:focus,
+#wpchat-next-root select:focus,
+#wpchat-next-root button:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: inherit !important;
+}
+
+/* Keyboard focus rings — only for keyboard navigation (WCAG 2.2 AA) */
+/* Excludes input/textarea — Chrome fires :focus-visible on click for text fields */
+#wpos-chat-root button:focus-visible,
+#wpos-chat-root a:focus-visible,
+#wpos-chat-root [role="button"]:focus-visible,
+#wpchat-next-root button:focus-visible,
+#wpchat-next-root a:focus-visible,
+#wpchat-next-root [role="button"]:focus-visible {
+  outline: 2px solid rgba(59, 143, 212, 0.7) !important;
+  outline-offset: 2px !important;
+}
+
+/* The page card's actions ("Edit in Elementor", "Open"). WordPress admin draws a
+   blue focus box on any link, and the global keyboard ring above is a 2px blue
+   outline two pixels out; either one appeared around the button after a click.
+   The edge stays still on click. Keyboard focus keeps a visible cue (WCAG 2.4.7),
+   as the same thin quiet line the annotation badge and the scroll button use. */
+#wpos-chat-root a.ewb-task-link:focus,
+#wpchat-next-root a.ewb-task-link:focus,
+#wpos-chat-root a.ewb-task-link:active,
+#wpchat-next-root a.ewb-task-link:active {
+  outline: none !important;
+  box-shadow: none !important;
+}
+#wpos-chat-root a.ewb-task-link:focus-visible,
+#wpchat-next-root a.ewb-task-link:focus-visible {
+  outline: 1px solid var(--text-dim) !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+/* Hover. "Open" is the card's main action and takes the same fill as the other
+   .pb-chat-review buttons (--surface-hover, --border-input on hover; that rule
+   above now covers links). "Edit in Elementor" is the quiet one: no fill at
+   rest, the app's list-row hover (--row-hover) and a step brighter text. */
+#wpos-chat-root a.ewb-task-link:not(.pb-chat-review):hover,
+#wpchat-next-root a.ewb-task-link:not(.pb-chat-review):hover {
+  background-color: var(--row-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* The composer's "N annotations" badge: the blue ring two pixels out read as
+   a shadow around it, in light and dark. Keyboard focus still shows (WCAG
+   2.4.7), as a thin quiet line on its own edge. More specific than the rule
+   above, so it wins wherever either sits in this file. */
+#wpos-chat-root [role="button"].ewb-annotation-badge:focus-visible,
+#wpchat-next-root [role="button"].ewb-annotation-badge:focus-visible {
+  outline: 1px solid var(--text-dim) !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
+/* ============================================================
+   SECTION SCROLL — Hover-only scrollbar with Apple-like smoothness
+   ============================================================ */
+.section-scroll {
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* WebKit: thumb invisible by default, fades in on section hover */
+.section-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.section-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.section-scroll::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 13px;
+}
+
+.section-scroll:hover::-webkit-scrollbar-thumb {
+  background: var(--border);
+}
+
+/* Firefox: hidden by default, visible on hover */
+.section-scroll {
+  scrollbar-width: none;
+}
+
+.section-scroll:hover {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Horizontal sibling of .section-scroll — used by the selected-element pill
+   strip so a run of picks scrolls in one row instead of wrapping the
+   composer taller.
+
+   Unlike .section-scroll, this one hides the scrollbar permanently rather
+   than revealing it on hover. A hover-reveal toggles the track between 0
+   and a few px tall, and because the row's own height is auto (sized to
+   its pill content) rather than fixed, that toggle visibly grew the whole
+   composer by a few px on every hover — scroll affordance comes from the
+   edge fade (.section-scroll-x-fade) plus normal wheel/trackpad/drag
+   scrolling instead. */
+.section-scroll-x {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.section-scroll-x::-webkit-scrollbar {
+  display: none;
+  height: 0;
+}
+
+/* The pickers above the composer scroll vertically with the bar hidden: the
+   scroll fades (ScrollFadeList) are the cue that there is more. */
+.ewb-lib-scroll-y::-webkit-scrollbar {
+  width: 0;
+  display: none;
+}
+
+/* Edge fade instead of a hard clip — a pill mid-scroll fades out near the
+   container edge rather than being cut off square, which was reading as a
+   "roundness" mismatch against the composer's own rounded corners. */
+.section-scroll-x-fade {
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 16px, black calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, black 16px, black calc(100% - 16px), transparent 100%);
+}
+
+
+
+/* ============================================================
+   CHAT MESSAGES SCROLL — Hover-only + reserved gutter so expanding
+   a long user bubble (Show more) doesn't pop a visible scrollbar
+   or shift centered content sideways.
+   ID-prefixed so it beats the global `#wpos-chat-root ::-webkit-scrollbar`.
+   ============================================================ */
+/* Chat messages scroller — scrollbar is fully hidden in both axes per
+   user request. Scrolling still works via wheel / touch / keyboard;
+   the visual bar (vertical AND horizontal) just doesn't render. */
+.chat-messages-scroll {
+  scrollbar-width: none;
+  /* Firefox */
+  -ms-overflow-style: none;
+  /* legacy IE/Edge */
+}
+
+#wpos-chat-root .chat-messages-scroll::-webkit-scrollbar,
+#wpchat-next-root .chat-messages-scroll::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+#wpos-chat-root .chat-messages-scroll::-webkit-scrollbar-thumb,
+#wpchat-next-root .chat-messages-scroll::-webkit-scrollbar-thumb,
+#wpos-chat-root .chat-messages-scroll::-webkit-scrollbar-track,
+#wpchat-next-root .chat-messages-scroll::-webkit-scrollbar-track {
+  display: none !important;
+}
+
+/* ============================================================
+   THIN SCROLLBAR — Custom scroll indicator (no native hover effects)
+   ============================================================ */
+.thin-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+
+.thin-scrollbar {
+  scrollbar-width: none !important;
+}
+
+/* ============================================================
+   CONVERSATIONS PANEL SCROLLBAR — Legacy, kept for other uses
+   ============================================================ */
+.conversations-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.conversations-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.conversations-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 13px;
+}
+
+.conversations-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* ============================================================
+   SETTINGS PANEL — Overlay scrollbar (doesn't push content)
+   ============================================================ */
+.settings-overlay-scroll {
+  overflow-y: auto;
+  overflow-y: overlay;
+  /* Chrome/Safari: scrollbar floats over content */
+}
+
+.settings-overlay-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.settings-overlay-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.settings-overlay-scroll::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 13px;
+}
+
+.settings-overlay-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Settings panel rows (label-left / control-right pattern) — let them
+   wrap to a second line when the right-panel column is narrow. Every
+   internal row uses `flex items-{start,center} justify-between`; with
+   `flex-wrap` + a row gap, the control drops below the label instead
+   of overflowing. */
+.settings-overlay-scroll .flex.items-start.justify-between,
+.settings-overlay-scroll .flex.items-center.justify-between {
+  flex-wrap: wrap;
+  row-gap: 16px;
+}
+
+/* Hidden scrollbar — scrollable but no visible scrollbar */
+.scrollbar-none {
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari, Edge */
+}
+
+/* Upload skeleton — smooth breathing glow */
+@keyframes skeleton-breathe {
+
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.skeleton-bone {
+  background: var(--border-composer);
+  animation: skeleton-breathe 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Upload skeleton — content-placeholder card with a light sweep across
+   shimmer bars (two lines top, one line bottom), matching the composer
+   file-upload loading state. */
+@keyframes skeleton-sweep {
+  0% {
+    background-position: 150% 0;
+  }
+
+  100% {
+    background-position: -150% 0;
+  }
+}
+
+.skeleton-card {
+  background: var(--surface-composer);
+}
+
+.skeleton-line {
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--border-input) 0%,
+    var(--border-input) 30%,
+    #6a6a6a 50%,
+    var(--border-input) 70%,
+    var(--border-input) 100%
+  );
+  background-size: 250% 100%;
+  animation: skeleton-sweep 1.6s ease-in-out infinite;
+}
+
+/* Plugin update spinner — dotted circle rotation */
+@keyframes update-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.update-spinner {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px dotted #d3ecff;
+  animation: update-spin 1.2s linear infinite;
+}
+
+/* ============================================================
+   LOGO TOGGLE — Cursor icon ↔ hamburger swap on hover.
+   .is-initial: panel just opened, mouse still over button →
+   show hamburger immediately (no transition). Cleared on first
+   pointerleave. After that, CSS :hover handles it smoothly.
+   ============================================================ */
+.logo-toggle .logo-icon-cursor,
+.logo-toggle .logo-icon-menu {
+  position: absolute;
+  transition: opacity 0.35s ease-in-out, transform 0.35s ease-in-out;
+}
+
+/* Default: cursor (logo) visible */
+.logo-toggle .logo-icon-cursor {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+.logo-toggle .logo-icon-menu {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.75);
+}
+
+/* Hover: hamburger visible */
+.logo-toggle:hover .logo-icon-cursor {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.75);
+}
+
+.logo-toggle:hover .logo-icon-menu {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* Just-opened state: snap to hamburger with NO transition */
+.logo-toggle.is-initial .logo-icon-cursor,
+.logo-toggle.is-initial .logo-icon-menu {
+  transition: none;
+}
+
+.logo-toggle.is-initial .logo-icon-cursor {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.75);
+}
+
+.logo-toggle.is-initial .logo-icon-menu {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+/* ============================================================
+   CODE COMPONENTS TAB — Active tab bg needs !important to
+   override WordPress admin button resets.
+   ============================================================ */
+#wpos-chat-root .code-tab-active {
+  background: var(--surface-composer) !important;
+  color: var(--text-body) !important;
+}
+
+#wpos-chat-root .code-tab-inactive {
+  background: transparent !important;
+  color: #808080 !important;
+}
+
+/* Processing indicator pulse for tab dots */
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+/* ============================================================
+   REPORT BUG MODAL — Override WordPress admin button/input resets.
+   WP admin applies background:none to all buttons and
+   background:transparent !important to all inputs/textareas.
+   ============================================================ */
+#wpos-chat-root .rbm-pill-active {
+  background: var(--text-primary) !important;
+  background-color: var(--text-primary) !important;
+  color: var(--bg-panel) !important;
+  border: none !important;
+}
+
+#wpos-chat-root .rbm-pill-inactive {
+  background: var(--bg-panel) !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-body) !important;
+  border: none !important;
+}
+
+#wpos-chat-root .rbm-record-btn {
+  background: var(--report-record-bg) !important;
+  background-color: var(--report-record-bg) !important;
+  color: var(--report-record-text) !important;
+  border: none !important;
+}
+
+#wpos-chat-root .rbm-input {
+  background: var(--bg-panel) !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-primary) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#wpos-chat-root .rbm-input::placeholder {
+  color: #6e6e73 !important;
+  opacity: 1 !important;
+}
+
+#wpos-chat-root .rbm-submit {
+  background: var(--report-submit-bg) !important;
+  background-color: var(--report-submit-bg) !important;
+  color: var(--report-submit-text) !important;
+  border: none !important;
+}
+
+#wpos-chat-root .rbm-recording-card {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+  border: 1px solid var(--border-input) !important;
+}
+
+#wpos-chat-root .rbm-close-x {
+  background: var(--overlay-close-bg) !important;
+  background-color: var(--overlay-close-bg) !important;
+  box-shadow: 0 0 0 1px var(--overlay-chip-ring) !important;
+  border: none !important;
+}
+
+/* Recording floating bar — shown during active recording */
+#wpos-chat-root .rbm-recording-bar {
+  background: var(--border) !important;
+  background-color: var(--border) !important;
+  border: 1px solid var(--border-input) !important;
+}
+
+#wpos-chat-root .rbm-stop-btn {
+  background: #ef4444 !important;
+  background-color: #ef4444 !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+
+/* Pulsing red dot animation for recording indicator */
+@keyframes rbm-pulse {
+
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+}
+
+#wpos-chat-root .rbm-recording-dot {
+  animation: rbm-pulse 1.5s ease-in-out infinite;
+}
+
+/* ============================================================
+   RIGHT-PANEL TABS — Override WP admin button resets so the
+   active pill's background actually renders. WP admin applies
+   background:none !important to all buttons inside the host,
+   which silently strips inline `style.backgroundColor` from
+   <TabPill>. These classes restore active/inactive bg + text.
+   ============================================================ */
+#wpos-chat-root .rpt-tab,
+#wpos-chat-root .rpt-tab *,
+#wpchat-next-root .rpt-tab,
+#wpchat-next-root .rpt-tab * {
+  font-family: var(--font-geist) !important;
+}
+
+#wpos-chat-root .rpt-tab {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Active pill colors per Figma 5291:25432 — bg var(--border-composer) (B6-DM), text
+   var(--text-muted) (G2-DM). Inactive pills carry the panel's bg var(--surface-canvas) (B3.5-DM)
+   with dim #797979 (G1-DM) text. */
+#wpos-chat-root .rpt-tab--active {
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+#wpos-chat-root .rpt-tab--inactive {
+  background: var(--surface-canvas) !important;
+  background-color: var(--surface-canvas) !important;
+  color: #797979 !important;
+}
+
+#wpos-chat-root .rpt-tab--inactive:hover {
+  background: var(--surface-composer) !important;
+  background-color: var(--surface-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Connectors action button (Connect / Disconnect / Reconnect / Set up) —
+   Figma 5506:1733. The plugin's PHP-injected button reset uses
+   `background-color: transparent !important; color: inherit !important;
+   box-shadow: none !important` on every #wpos-chat-root button, which
+   wipes any inline hover state. Defining the colors here with !important
+   lets the bg / border / text / glow ring shift cleanly on :hover.
+   Rest state is transparent — the chip only fills on hover/focus. */
+#wpos-chat-root .connector-action-btn,
+#wpchat-next-root .connector-action-btn {
+  /* Per Atif: chip is always filled — no transparent rest state, no
+     hover/direct swap. The fill that used to appear only on :hover
+     (var(--border-composer)) is now the resting bg too. */
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+  border: none !important;
+  color: var(--text-muted) !important;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease !important;
+}
+
+/* Still always filled at rest, as asked; the hover now answers the pointer
+   instead of repeating the rest state, which left these buttons looking
+   inert. One step up in both themes: --border-input is #2b2b2b over a
+   #222222 rest in dark, #D4D4D4 over #DFDFDF in light, and the label
+   brightens to --text-primary. */
+#wpos-chat-root .connector-action-btn:hover,
+#wpchat-next-root .connector-action-btn:hover,
+#wpos-chat-root .connector-action-btn:focus-visible,
+#wpchat-next-root .connector-action-btn:focus-visible {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+  border: none !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+
+/* Settings → Native Elementor widgets action. Bordered, filled button; the
+   root's blanket `button { background: transparent !important }` reset would
+   otherwise leave it reading as plain text. */
+#wpos-chat-root .native-widgets-btn,
+#wpchat-next-root .native-widgets-btn {
+  min-width: 84px;
+  height: 34px;
+  padding: 0 16px !important;
+  border-radius: 8px !important;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+  border: 1px solid var(--border-input) !important;
+  color: var(--text-primary) !important;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease !important;
+}
+#wpos-chat-root .native-widgets-btn:hover:not(:disabled),
+#wpchat-next-root .native-widgets-btn:hover:not(:disabled),
+#wpos-chat-root .native-widgets-btn:focus-visible,
+#wpchat-next-root .native-widgets-btn:focus-visible {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+  outline: 2px solid var(--text-dim);
+  outline-offset: 2px;
+}
+#wpos-chat-root .native-widgets-btn:hover:not(:disabled),
+#wpchat-next-root .native-widgets-btn:hover:not(:disabled) { outline: none; }
+#wpos-chat-root .native-widgets-btn:disabled,
+#wpchat-next-root .native-widgets-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* Disabled buttons explicitly override the hover above so "Connecting…"
+   etc. stay flat — kept after :hover so the cascade resolves it later. */
+#wpos-chat-root .connector-action-btn:disabled:hover,
+#wpchat-next-root .connector-action-btn:disabled:hover,
+#wpos-chat-root .connector-action-btn:disabled:focus-visible,
+#wpchat-next-root .connector-action-btn:disabled:focus-visible {
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+  color: var(--text-muted) !important;
+  box-shadow: none !important;
+}
+
+#wpos-chat-root .connector-action-btn:disabled,
+#wpchat-next-root .connector-action-btn:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+/* Tabs container overflows horizontally when there are more pills than fit
+   (9-tab layout after the sidebar removal). Scrollbar is hidden — the user
+   scrolls with horizontal trackpad gesture / shift+wheel. */
+#wpos-chat-root .rpt-tabs-scroll::-webkit-scrollbar,
+#wpchat-next-root .rpt-tabs-scroll::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+/* NewTabLauncher category row — Figma 5364:26822 / hover rect 5364:26849.
+   The hover bg fills the full 78px row band at radius 10 with bg B5-DM
+   (var(--surface-composer)). WP admin's button reset strips inline backgrounds so the
+   active state must live in CSS with `!important`. */
+#wpos-chat-root .ewb-launcher-row,
+#wpchat-next-root .ewb-launcher-row {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+  transition: background-color 140ms ease;
+}
+
+#wpos-chat-root .ewb-launcher-row:hover,
+#wpchat-next-root .ewb-launcher-row:hover,
+#wpos-chat-root .ewb-launcher-row:focus-visible,
+#wpchat-next-root .ewb-launcher-row:focus-visible {
+  background-color: var(--surface-hover) !important;
+}
+
+/* Hide the 1px dividers immediately above and below a hovered/focused
+   row so the hover bg reads as one clean rectangle (no line bisecting
+   the band edges). Uses :has() for the "previous sibling" case. */
+#wpos-chat-root .ewb-launcher-row:hover+.ewb-launcher-divider,
+#wpchat-next-root .ewb-launcher-row:hover+.ewb-launcher-divider,
+#wpos-chat-root .ewb-launcher-row:focus-visible+.ewb-launcher-divider,
+#wpchat-next-root .ewb-launcher-row:focus-visible+.ewb-launcher-divider,
+#wpos-chat-root .ewb-launcher-divider:has(+ .ewb-launcher-row:hover),
+#wpchat-next-root .ewb-launcher-divider:has(+ .ewb-launcher-row:hover),
+#wpos-chat-root .ewb-launcher-divider:has(+ .ewb-launcher-row:focus-visible),
+#wpchat-next-root .ewb-launcher-divider:has(+ .ewb-launcher-row:focus-visible) {
+  background-color: transparent !important;
+}
+
+/* License onboarding — Figma 5252:23315.
+   The global input/button resets above strip bg/border/color via
+   !important. Restore them on the data-attribute hooks so the
+   onboarding input + button render with the verbatim Figma colors.
+   `body` prefix bumps specificity above WP admin's own button rules. */
+body #wpos-chat-root input[data-onboarding-input],
+body #wpchat-next-root input[data-onboarding-input] {
+  background: var(--surface-composer) !important;
+  /* B5-DM */
+  background-color: var(--surface-composer) !important;
+  border: 1px solid var(--border-composer) !important;
+  /* B6-DM */
+  border-radius: 12px !important;
+  color: var(--text-body) !important;
+  /* G3-DM, typed text */
+  padding: 0 20px !important;
+  height: 60px !important;
+  width: 100% !important;
+  outline: none !important;
+  box-shadow: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+/* The replace-confirmation checkbox, put back together from two directions.
+
+   The reset above strips every input in this root to `appearance: none` with
+   `background: none !important`, which leaves a native checkbox as a blank
+   nothing — a control the user is asked to tick and cannot see. WP admin's own
+   forms.css then draws its own: `appearance: none`, a white box, and a
+   dashicons checkmark in `::before` sized for a 16px admin form.
+
+   So both are undone and the browser's own control is asked for by name. It is
+   the one control on this screen that must be unmistakably ticked or unticked
+   at a glance, and the platform's is the one every user already reads without
+   thinking.
+
+   `accent-color` is G3-DM — the same light the activate button and the selected
+   tab are painted in — NOT the alarm red it used to be. A red tick made the
+   answer look like the problem: the box is a plain consent, and what it
+   consents to is stated in the words beside it, not shouted by the control. */
+body #wpos-chat-root [data-onboarding-confirm] input[type="checkbox"],
+body #wpchat-next-root [data-onboarding-confirm] input[type="checkbox"] {
+  -webkit-appearance: checkbox !important;
+  appearance: auto !important;
+  accent-color: #D9D9D9 !important;
+  width: 15px !important;
+  height: 15px !important;
+  min-width: 15px !important;
+  margin: 2px 0 0 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+  /* WP admin's checkmark glyph, which would otherwise sit on top of the
+     browser's own. */
+  content: normal !important;
+}
+
+body #wpos-chat-root [data-onboarding-confirm] input[type="checkbox"]::before,
+body #wpchat-next-root [data-onboarding-confirm] input[type="checkbox"]::before {
+  content: none !important;
+  display: none !important;
+}
+
+body #wpos-chat-root input[data-onboarding-input]::placeholder,
+body #wpchat-next-root input[data-onboarding-input]::placeholder {
+  color: var(--text-placeholder) !important;
+  /* G0-DM */
+  opacity: 1 !important;
+}
+
+/* Activate button — base / inactive (empty input) AND all hover/focus
+   states paint the same var(--text-placeholder) → no visible hover treatment, the
+   button reads as completely static until the user actually fills in
+   the license. */
+body #wpos-chat-root button[data-onboarding-btn],
+body #wpchat-next-root button[data-onboarding-btn],
+body #wpos-chat-root button[data-onboarding-btn]:hover,
+body #wpchat-next-root button[data-onboarding-btn]:hover,
+body #wpos-chat-root button[data-onboarding-btn]:focus,
+body #wpchat-next-root button[data-onboarding-btn]:focus,
+body #wpos-chat-root button[data-onboarding-btn]:disabled,
+body #wpchat-next-root button[data-onboarding-btn]:disabled {
+  background: var(--text-placeholder) !important;
+  /* G0-DM */
+  background-color: var(--text-placeholder) !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 12px !important;
+  color: var(--surface-hover) !important;
+  /* B7-DM */
+  box-shadow: none !important;
+  text-shadow: none !important;
+  width: 100% !important;
+  height: 60px !important;
+  transition: background-color 180ms ease, color 180ms ease !important;
+}
+
+/* Active state — input has content. Button flips to a bright CTA
+   (G3-DM bg + B3-DM text). Hover/focus on the active state stays at the
+   same colors so there's still no hover treatment per the spec. */
+body #wpos-chat-root button[data-onboarding-btn][data-active="true"],
+body #wpchat-next-root button[data-onboarding-btn][data-active="true"],
+body #wpos-chat-root button[data-onboarding-btn][data-active="true"]:hover,
+body #wpchat-next-root button[data-onboarding-btn][data-active="true"]:hover,
+body #wpos-chat-root button[data-onboarding-btn][data-active="true"]:focus,
+body #wpchat-next-root button[data-onboarding-btn][data-active="true"]:focus {
+  background: var(--text-body) !important;
+  /* G3-DM */
+  background-color: var(--text-body) !important;
+  color: var(--surface-canvas) !important;
+  /* B3-DM */
+}
+
+/* The corner pill — "Migrate a site" going out, "Connect a site" coming back.
+   One control, identical both ways: it used to be a bordered pill one
+   direction and a borderless link the other, which changed the corner's shape
+   under the pointer that had just used it and made the way back read as an
+   afterthought rather than the other half of a switch.
+   Inline styles cannot deliver the surface: WP admin's
+   `button { background: none !important }` strips any inline fill and the
+   `button[data-styled] { color: inherit }` reset above takes the text colour,
+   so both are re-asserted with the same id-scoped + !important specificity the
+   Activate button needs. */
+body #wpos-chat-root button[data-onboarding-mode],
+body #wpchat-next-root button[data-onboarding-mode],
+body #wpos-chat-root button[data-onboarding-mode]:focus,
+body #wpchat-next-root button[data-onboarding-mode]:focus {
+  background: #1C1C1C !important;
+  background-color: #1C1C1C !important;
+  /* B5-DM, the input's own surface */
+  background-image: none !important;
+  border: 1px solid #262626 !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  color: #9A9A9A !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+}
+
+/* Lifts a shade on approach and no further. The Activate button in the middle
+   owns the bright end of this screen; a corner pill going white on hover would
+   pull the eye out of the column on its way past. */
+body #wpos-chat-root button[data-onboarding-mode]:hover,
+body #wpchat-next-root button[data-onboarding-mode]:hover {
+  background: #232323 !important;
+  background-color: #232323 !important;
+  border-color: #333333 !important;
+  color: #D9D9D9 !important;
+  /* G3-DM */
+}
+
+/* The migration progress bar, and the one thing its inline styles cannot do.
+   A keyframe animation has to be declared in a stylesheet, so the indeterminate
+   sweep lives here; every colour and dimension stays on the component beside the
+   layout it has to match.
+
+   Indeterminate is the state before the first /transfer/status poll lands (and
+   the permanent state on a site whose plugin is too old to report progress). A
+   short bar crossing the track says "running" without claiming a position — the
+   alternative, a bar parked at 0%, is indistinguishable from one that has
+   stopped, which is precisely the reading this whole feature exists to prevent.
+
+   `prefers-reduced-motion` gets a pulse instead of a traverse: the point is
+   "still alive", and that survives losing the movement. */
+@keyframes wpos-onboarding-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  100% {
+    transform: translateX(365%);
+    /* (100 / 38) * 100 + a little, so the bar clears the right edge */
+  }
+}
+
+/* The Activate / Migrate button's own spinner. Same reason the sweep lives
+   here — a keyframe cannot be declared inline — and the same job: a control the
+   user has just pressed has to look pressed for as long as it is working, or
+   the press reads as having been missed. `display` is forced because WP admin's
+   button rules would otherwise collapse the flex row the label and the spinner
+   share. */
+@keyframes wpos-onboarding-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+body #wpos-chat-root button[data-onboarding-btn],
+body #wpchat-next-root button[data-onboarding-btn] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+body #wpos-chat-root [data-onboarding-btn-spinner],
+body #wpchat-next-root [data-onboarding-btn-spinner] {
+  animation: wpos-onboarding-btn-spin 720ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  body #wpos-chat-root [data-onboarding-btn-spinner],
+  body #wpchat-next-root [data-onboarding-btn-spinner] {
+    /* Still a state, just not a moving one: a complete ring rather than an arc
+       chasing its own tail. */
+    animation: wpos-onboarding-progress-pulse 1.8s ease-in-out infinite;
+    border-top-color: currentColor !important;
+  }
+}
+
+@keyframes wpos-onboarding-progress-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+body #wpos-chat-root [data-onboarding-progress-fill][data-indeterminate="true"],
+body #wpchat-next-root [data-onboarding-progress-fill][data-indeterminate="true"] {
+  animation: wpos-onboarding-progress-sweep 1.4s ease-in-out infinite;
+}
+
+/* RTL: the fill starts at the track's right edge, so it sweeps leftward. */
+@keyframes wpos-onboarding-progress-sweep-rtl {
+  0% {
+    transform: translateX(100%);
+  }
+
+  100% {
+    transform: translateX(-365%);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body #wpos-chat-root[dir="rtl"] [data-onboarding-progress-fill][data-indeterminate="true"],
+  body #wpchat-next-root[dir="rtl"] [data-onboarding-progress-fill][data-indeterminate="true"] {
+    animation-name: wpos-onboarding-progress-sweep-rtl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  body #wpos-chat-root [data-onboarding-progress-fill][data-indeterminate="true"],
+  body #wpchat-next-root [data-onboarding-progress-fill][data-indeterminate="true"] {
+    animation: wpos-onboarding-progress-pulse 1.8s ease-in-out infinite;
+    transform: none;
+    width: 100% !important;
+  }
+
+  /* The determinate bar jumps straight to its new width rather than easing. */
+  body #wpos-chat-root [data-onboarding-progress-fill][data-indeterminate="false"],
+  body #wpchat-next-root [data-onboarding-progress-fill][data-indeterminate="false"] {
+    transition: none !important;
+  }
+}
+
+/* Abilities panel buttons (Refresh, Rescan plugins, Ask WPOS to enable,
+   Delete, Clear). WP admin's `button { background: none !important }`
+   stripped their inline fill, so they drew as faint outlines; the fill,
+   edge and label are asserted here instead. Rest matches the inline
+   values, and the hover is the same one step up as the other action
+   buttons, in both themes. */
+#wpos-chat-root button.ewb-ab-btn,
+#wpchat-next-root button.ewb-ab-btn {
+  background: var(--B6-DM) !important;
+  background-color: var(--B6-DM) !important;
+  border: 1px solid var(--B7-DM) !important;
+  color: var(--G2-DM) !important;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+#wpos-chat-root button.ewb-ab-btn.is-danger,
+#wpchat-next-root button.ewb-ab-btn.is-danger {
+  border-color: rgba(219, 104, 104, 0.4) !important;
+  color: var(--status-danger) !important;
+}
+#wpos-chat-root button.ewb-ab-btn:hover:not(:disabled),
+#wpchat-next-root button.ewb-ab-btn:hover:not(:disabled) {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+  color: var(--text-primary) !important;
+}
+#wpos-chat-root button.ewb-ab-btn:disabled,
+#wpchat-next-root button.ewb-ab-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed !important;
+}
+
+/* Settings → License actions (Reconnect / Migrate a site here).
+   WP admin's `button { background: none !important }` strips the inline surface
+   and the data-styled reset takes the text colour, so the card's own tokens are
+   re-asserted here or the three buttons render as bare text. */
+body #wpos-chat-root button[data-license-action],
+body #wpchat-next-root button[data-license-action] {
+  background: var(--B5-DM) !important;
+  background-color: var(--B5-DM) !important;
+  border: 1px solid var(--B6-DM) !important;
+  box-shadow: none !important;
+  color: var(--G3-DM) !important;
+}
+
+body #wpos-chat-root button[data-license-action]:hover:not(:disabled),
+body #wpchat-next-root button[data-license-action]:hover:not(:disabled) {
+  background: var(--B6-DM) !important;
+  background-color: var(--B6-DM) !important;
+}
+
+/* Clear license: the same button, with the danger red for its text so it
+   reads as the one that throws something away. */
+body #wpos-chat-root button[data-license-action="danger"],
+body #wpchat-next-root button[data-license-action="danger"] {
+  color: var(--danger-strong) !important;
+}
+
+/* Light: the one button hover the rest of the light theme uses. */
+:root[data-theme="light"] #wpos-chat-root button[data-license-action]:hover:not(:disabled),
+:root[data-theme="light"] #wpchat-next-root button[data-license-action]:hover:not(:disabled) {
+  background: var(--row-hover) !important;
+  background-color: var(--row-hover) !important;
+}
+
+/* Skills → "Create new skill" form: Cancel / Create hover. The rest colours
+   are inline on the buttons; hover has to be a stylesheet rule, and it needs
+   id specificity + !important to beat both the inline fill and WP admin's
+   bare-`button` reset. Tokens only, so light/dark follow the theme. The
+   transition is inline on each button. */
+#wpos-chat-root button[data-skill-form-action="cancel"]:hover:not(:disabled),
+#wpchat-next-root button[data-skill-form-action="cancel"]:hover:not(:disabled) {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+  color: var(--text-body) !important;
+}
+#wpos-chat-root button[data-skill-form-action="create"]:hover:not(:disabled),
+#wpchat-next-root button[data-skill-form-action="create"]:hover:not(:disabled) {
+  background: var(--border-input) !important;
+  background-color: var(--border-input) !important;
+  color: var(--text-primary) !important;
+}
+
+/* "Back to WPOS" on the licence screen — same reason as the switch above: the
+   `button[data-styled] { color: inherit }` reset takes any inline colour. */
+body #wpos-chat-root button[data-license-back],
+body #wpchat-next-root button[data-license-back] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #797979 !important;
+  /* G1-DM */
+}
+
+body #wpos-chat-root button[data-license-back]:hover,
+body #wpchat-next-root button[data-license-back]:hover {
+  color: #d9d9d9 !important;
+  /* G3-DM */
+}
+
+/* CreditsExhaustedModal "Add credits" — same G3-DM/B3-DM treatment as the
+   onboarding Activate button's active state, and the same reason: WP-admin's
+   native button:focus style ships with !important, so without an equally
+   !important rule here the auto-focus-on-mount (P3 a11y focus) would show
+   WP's own blue outline instead of a flat CTA. */
+body #wpos-chat-root button[data-add-credits-btn],
+body #wpchat-next-root button[data-add-credits-btn],
+body #wpos-chat-root button[data-add-credits-btn]:hover,
+body #wpchat-next-root button[data-add-credits-btn]:hover,
+body #wpos-chat-root button[data-add-credits-btn]:focus,
+body #wpchat-next-root button[data-add-credits-btn]:focus {
+  background: var(--text-body) !important;
+  background-color: var(--text-body) !important;
+  color: var(--surface-canvas) !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+}
+
+/* CreditsExhaustedModal referral action — the secondary (outline) partner to
+   "Add credits" above. Same !important pattern for the same reason: WP-admin's
+   button reset strips inline fills/colours and its :focus adds a blue ring. */
+body #wpos-chat-root button[data-referral-btn],
+body #wpchat-next-root button[data-referral-btn],
+body #wpos-chat-root button[data-referral-btn]:focus,
+body #wpchat-next-root button[data-referral-btn]:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--text-body) !important;
+  border: 1px solid var(--border-composer) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  text-shadow: none !important;
+}
+
+body #wpos-chat-root button[data-referral-btn]:hover,
+body #wpchat-next-root button[data-referral-btn]:hover {
+  background: var(--row-hover) !important;
+  background-color: var(--row-hover) !important;
+}
+
+body #wpos-chat-root button[data-referral-btn]:focus-visible,
+body #wpchat-next-root button[data-referral-btn]:focus-visible {
+  border-color: var(--text-muted) !important;
+}
+
+/* Inline "buy site" link — sits on the SAME line as the "site limit reached"
+   error sentence on the onboarding screen. Same red as the error text
+   (#FF7262) so it reads as part of the warning, just underlined to mark it
+   clickable. Rendered as a bare <button> styled like an inline link;
+   !important beats WP admin's button reset (background:none / color:inherit). */
+body #wpos-chat-root button[data-buy-site-link],
+body #wpchat-next-root button[data-buy-site-link],
+body #wpos-chat-root button[data-buy-site-link]:focus,
+body #wpchat-next-root button[data-buy-site-link]:focus {
+  background: none !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  padding: 0 !important;
+  height: auto !important;
+  display: inline !important;
+  color: #FF7262 !important;
+  text-decoration: underline !important;
+  text-underline-offset: 2px !important;
+  transition: opacity 150ms ease !important;
+}
+body #wpos-chat-root button[data-buy-site-link]:hover,
+body #wpchat-next-root button[data-buy-site-link]:hover {
+  opacity: 0.85 !important;
+}
+
+/* New-chat button (ChatArea top-right) — hover lifts the dark pill to
+   B5-DM (var(--surface-composer)) bg with brighter G3-DM (var(--text-body)) text + lighter
+   border. WP admin's button reset is sidestepped via the [data-styled]
+   attribute on the button. */
+#wpos-chat-root .ewb-new-chat-btn:hover,
+#wpchat-next-root .ewb-new-chat-btn:hover,
+#wpos-chat-root .ewb-new-chat-btn:focus-visible,
+#wpchat-next-root .ewb-new-chat-btn:focus-visible {
+  background-color: var(--surface-composer) !important;
+  border-color: var(--surface-hover) !important;
+  color: var(--text-body) !important;
+  outline: none !important;
+}
+
+/* Settings nav (Preferences / Connectors / Handoff / Account / Usage) —
+   inactive items lift to B5-DM (var(--surface-composer)) bg on hover with brighter
+   G2-DM (var(--text-muted)) text. Active item state is set via inline styles in
+   the React component (B4-DM bg + G3-DM text). */
+#wpos-chat-root .ewb-settings-nav-item:hover,
+#wpchat-next-root .ewb-settings-nav-item:hover {
+  background-color: var(--surface-composer) !important;
+}
+
+#wpos-chat-root .ewb-settings-nav-item:hover span,
+#wpchat-next-root .ewb-settings-nav-item:hover span {
+  color: var(--text-muted) !important;
+}
+
+/* Settings nav tab buttons — suppress the browser's default mouse-click
+   focus outline (was showing as a stray white/gray ring on whichever tab
+   was last clicked, even after switching tabs). Keyboard users still get
+   a visible ring via :focus-visible, matching the active-tab border color. */
+#wpos-chat-root .ewb-settings-nav-btn,
+#wpchat-next-root .ewb-settings-nav-btn {
+  outline: none !important;
+}
+#wpos-chat-root .ewb-settings-nav-btn:focus-visible,
+#wpchat-next-root .ewb-settings-nav-btn:focus-visible {
+  outline: 2px solid var(--border-composer) !important;
+  outline-offset: 2px;
+}
+/* The generic `button:focus { border-color: inherit !important }` reset
+   above (killing WP admin's blue glow) inherits the ambient text color
+   when this button has no border of its own — flashing a white/gray ring
+   on click. Pin it back to the tab's own border-color (set as a CSS var
+   inline, since it differs for the active vs. inactive tab). Higher
+   specificity (class, not bare element) so it wins over that reset. */
+#wpos-chat-root .ewb-settings-nav-btn:focus,
+#wpchat-next-root .ewb-settings-nav-btn:focus,
+#wpos-chat-root .ewb-settings-nav-btn:active,
+#wpchat-next-root .ewb-settings-nav-btn:active {
+  border-color: var(--ewb-tab-border, transparent) !important;
+}
+
+/* "+" button — chrome action, NOT a tab. Stays transparent so it doesn't
+   read as a third inactive pill. The class enforces transparent over WP
+   admin's button reset (same !important pattern as .rpt-tab). */
+#wpos-chat-root .rpt-add-btn,
+#wpchat-next-root .rpt-add-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: #797979 !important;
+  /* WP admin's button reset can shove its own padding/min-width onto
+     bare <button>s — pin the box explicitly so the icon stays centered
+     in the 28×28 hit-target and doesn't get pushed off-bar. */
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  flex-shrink: 0 !important;
+}
+
+#wpos-chat-root .rpt-add-btn:hover,
+#wpchat-next-root .rpt-add-btn:hover {
+  color: var(--text-body) !important;
+}
+
+/* Preview header URL pill — same WP-admin reset workaround as .rpt-tab.
+   Inline background:var(--border-composer) gets stripped by WP's button reset, so the
+   pill collapses into the panel bg. Class restores it with !important. */
+#wpos-chat-root .preview-url-pill,
+#wpchat-next-root .preview-url-pill {
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Page-picker dropdown input — placeholder color matches Figma G1-DM
+   (#797979) instead of the global input placeholder (#6e6e73). */
+#wpos-chat-root .preview-url-dropdown-input::placeholder,
+#wpchat-next-root .preview-url-dropdown-input::placeholder {
+  color: #797979 !important;
+  opacity: 1;
+}
+
+/* Page-picker tab buttons. Colors are forced here (not inline) because WP
+   admin's button reset strips inline `color` on <button>, which would make
+   all three tabs render at the same shade and break the active/inactive
+   visual contrast.
+     - Inactive: G0-DM var(--text-placeholder)
+     - Active:   G2-DM var(--text-muted) + Figma "Line 24" underline (1px var(--text-placeholder),
+       50px wide with ~6px overhang on each side, anchored to the bottom
+       of the 32px tabs strip). */
+#wpos-chat-root .preview-tab,
+#wpchat-next-root .preview-tab {
+  position: relative;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-placeholder) !important;
+}
+
+#wpos-chat-root .preview-tab--active,
+#wpchat-next-root .preview-tab--active {
+  color: var(--text-muted) !important;
+}
+
+#wpos-chat-root .preview-tab--active::after,
+#wpchat-next-root .preview-tab--active::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  bottom: -8px;
+  height: 1px;
+  background: var(--text-placeholder);
+  pointer-events: none;
+}
+
+/* Page-row (Figma 4899:1180 etc.) — 28px tall, default text G1-DM #797979,
+   active row gets B6-DM var(--border-composer) bg + G2-DM var(--text-muted) text. No hover state.
+   Forced via class (not inline) so WP admin doesn't strip the background. */
+#wpos-chat-root .preview-page-row,
+#wpchat-next-root .preview-page-row {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: #797979 !important;
+}
+
+#wpos-chat-root .preview-page-row[data-active='true'],
+#wpchat-next-root .preview-page-row[data-active='true'] {
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+/* Hide the page-list scrollbar while keeping scroll behavior. */
+#wpos-chat-root .preview-page-list,
+#wpchat-next-root .preview-page-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#wpos-chat-root .preview-page-list::-webkit-scrollbar,
+#wpchat-next-root .preview-page-list::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+
+/* Right-pane preview loading spinner — shown over the iframe wrapper
+   while the iframe is loading or while a Components block-html fetch is
+   pending. CSS animation (not SMIL) so it renders reliably across
+   browsers. */
+@keyframes wpos-preview-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+#wpos-chat-root .preview-spinner,
+#wpchat-next-root .preview-spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(217, 217, 217, 0.18);
+  border-top-color: var(--text-body);
+  animation: wpos-preview-spin 0.8s linear infinite;
+  box-sizing: border-box;
+}
+
+
+/* Preview header icon buttons — kept in sync with tailwind.config.js
+   `theme.colors.preview.*` tokens (icon-dim var(--text-placeholder), icon-active var(--text-muted),
+   active-bg var(--surface-composer)). Forced via class because WP admin's button reset
+   strips inline color/background. */
+#wpos-chat-root .preview-nav-btn,
+#wpchat-next-root .preview-nav-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--text-placeholder) !important;
+}
+
+#wpos-chat-root .preview-nav-btn:hover,
+#wpchat-next-root .preview-nav-btn:hover,
+#wpos-chat-root .preview-nav-btn--active,
+#wpchat-next-root .preview-nav-btn--active {
+  background: var(--surface-composer) !important;
+  background-color: var(--surface-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+#wpos-chat-root .preview-viewport-btn--active,
+#wpchat-next-root .preview-viewport-btn--active {
+  background: var(--surface-composer) !important;
+  background-color: var(--surface-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+#wpos-chat-root .preview-viewport-btn--inactive,
+#wpchat-next-root .preview-viewport-btn--inactive {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--text-placeholder) !important;
+}
+
+#wpos-chat-root .preview-viewport-btn--inactive:hover,
+#wpchat-next-root .preview-viewport-btn--inactive:hover {
+  background: var(--surface-composer) !important;
+  background-color: var(--surface-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+/* DocViewer toolbar icon buttons (full-preview / external / download + zoom
+   −/+). Identical treatment to .preview-nav-btn: WP admin's button reset
+   strips inline color/background with !important, so the icon-dim color and
+   the hover fill must be forced here via class. Disabled (zoom at a range
+   end) dims the glyph and suppresses the hover fill. */
+#wpos-chat-root .doc-toolbar-btn,
+#wpchat-next-root .doc-toolbar-btn {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--text-placeholder) !important;
+}
+
+#wpos-chat-root .doc-toolbar-btn:hover:not(:disabled),
+#wpchat-next-root .doc-toolbar-btn:hover:not(:disabled) {
+  background: var(--surface-composer) !important;
+  background-color: var(--surface-composer) !important;
+  color: var(--text-muted) !important;
+}
+
+#wpos-chat-root .doc-toolbar-btn:disabled,
+#wpchat-next-root .doc-toolbar-btn:disabled {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--border-input) !important;
+  cursor: default !important;
+}
+
+/* Typing cursor blink for welcome placeholder */
+@keyframes blink {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0;
+  }
+}
+
+.animate-blink {
+  animation: blink 1s step-end infinite;
+}
+
+/* New-message entrance — slides up + fades in. Applied to messages that
+   arrive AFTER the conversation has already mounted (i.e. ones the user just
+   sent or that just streamed in), not to messages restored on conversation
+   load. Uses a soft easing curve close to claude.ai's send animation. */
+@keyframes message-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message-slide-in {
+  animation: message-slide-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Device frame SVGs (iPhone 16 Plus Dark — Figma 6125:25355, iPad Flat
+   Silver Vertical — Figma 6127:25602) injected via dangerouslySetInnerHTML
+   in PagePreviewPanel. Both SVGs carry fixed width/height attributes;
+   this rule stretches the inner <svg> to fill its container so the
+   frame scales with the right panel. preserveAspectRatio defaults to
+   xMidYMid meet — but the wrapper is already sized to the SVG's exact
+   aspect ratio (see deviceFit in PagePreviewPanel), so there's no
+   letterbox to worry about. */
+.ewb-device-frame > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* SiteTreePanel — verbatim Figma SVGs are injected via
+   dangerouslySetInnerHTML inside a fixed-size span; this rule stretches
+   the inner <svg> to fill the span so the wrapper's width/height (set
+   per icon in JS) controls the final rendered size. */
+.ewb-stree-icon > svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* SiteTreePanel scroll containers — hide the visual scrollbar but keep
+   the region scrollable. Cross-browser: Firefox uses scrollbar-width,
+   IE/Edge legacy uses -ms-overflow-style, Chromium/Safari uses the
+   ::-webkit-scrollbar pseudo. Content still scrolls via wheel/touch/
+   keyboard — the indicator just doesn't paint. */
+.ewb-stree-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ewb-stree-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* SiteTreePanel Code/Visual toggle — Figma 5856:24031 fill_ZK50XD =
+   #1B2534 (deep blue-teal). WP admin's host CSS applies
+   `button { background: none !important }` to every button inside the
+   plugin root, which silently strips the inline backgroundColor. Use
+   !important here so the toggle actually paints its accent color. */
+#wpos-chat-root .ewb-stree-code,
+#wpchat-next-root .ewb-stree-code {
+  background: #1B2534 !important;
+  background-color: #1B2534 !important;
+}
+/* Light mode: the deep navy chip reads as a heavy black box on the
+   near-white header, and its --text-body label then sits dark-on-dark.
+   Repaint it as a light neutral toggle (row-active) so the dark label
+   has contrast. Dark mode keeps the Figma accent above. */
+:root[data-theme="light"] #wpos-chat-root .ewb-stree-code,
+:root[data-theme="light"] #wpchat-next-root .ewb-stree-code {
+  background: var(--row-active) !important;
+  background-color: var(--row-active) !important;
+}
+
+/* Monaco line-number gutter. The legacy admin stylesheet
+   (assets/admin/css/editor.css) paints `.monaco-editor .margin` #1e1e1e
+   !important globally on the admin page, and that leaks into the React
+   chat's Monaco so the gutter stays a black strip even after the light
+   theme paints the editor body white. Re-light it to match the editor
+   background (#FFFFFF, the wpos-light theme in loadMonaco.ts), scoped
+   to the chat root + light theme so the legacy editor and dark mode keep
+   their #1e1e1e. */
+:root[data-theme="light"] #wpos-chat-root .monaco-editor .margin,
+:root[data-theme="light"] #wpchat-next-root .monaco-editor .margin {
+  background: #FCFCFC !important;
+}
+
+/* SiteTreePanel language chips (HTML/Twig · CSS · JavaScript) —
+   Figma 5865:24117 (active = B6-DM var(--border-composer)) + 5876:919 / 5876:927
+   (inactive = B3.5-DM var(--surface-canvas)). Same WP-admin button-reset workaround
+   as .ewb-stree-code above: !important is required so the chip fills
+   actually render against the B3-DM (var(--surface-canvas)) header strip. */
+#wpos-chat-root .ewb-stree-langchip,
+#wpchat-next-root .ewb-stree-langchip {
+  background: var(--surface-canvas) !important;
+  background-color: var(--surface-canvas) !important;
+}
+#wpos-chat-root .ewb-stree-langchip.is-active,
+#wpchat-next-root .ewb-stree-langchip.is-active {
+  background: var(--border-composer) !important;
+  background-color: var(--border-composer) !important;
+}
+
+/* QuestionBlock footer buttons (Auto answer / Back / Next) — same
+   WP-admin `button { background: none !important }` workaround. The
+   inline `background` on the modal CTAs is otherwise stripped and the
+   buttons render fully transparent. */
+#wpos-chat-root .wpc-qbtn-secondary,
+#wpchat-next-root .wpc-qbtn-secondary {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+#wpos-chat-root .wpc-qbtn-primary,
+#wpchat-next-root .wpc-qbtn-primary {
+  background: var(--text-muted) !important;
+  background-color: var(--text-muted) !important;
+}
+
+/* On-element ask card (ElementAskPopover) Send button: same WP-admin
+   `button { background: none !important; color: inherit !important }`
+   workaround. High-emphasis fill in both themes (near-black on light,
+   near-white on dark) with the page background as the label colour. */
+#wpos-chat-root .ewb-ask-send,
+#wpchat-next-root .ewb-ask-send {
+  background: var(--text-primary) !important;
+  background-color: var(--text-primary) !important;
+  color: var(--bg-base) !important;
+}
+
+/* The ask card's secondary action (Add), same wp-admin workaround as the
+   Send button above: a bare `background: none !important` on every button
+   inside the root strips the inline fill and leaves it transparent.
+   Quieter than Send on purpose, since Add keeps the note here and Send is
+   the one that leaves. */
+#wpos-chat-root .ewb-ask-add,
+#wpchat-next-root .ewb-ask-add {
+  background: var(--surface-composer) !important;
+  background-color: var(--surface-composer) !important;
+  color: var(--text-body) !important;
+  border: 1px solid var(--border-composer) !important;
+}
+#wpos-chat-root .ewb-ask-add:hover,
+#wpchat-next-root .ewb-ask-add:hover {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+
+/* The annotation note fading up as its row opens. Pairs with the grid
+   track in ChatInput: the track gives it height, this gives it presence,
+   so the note does not appear fully formed in a box that is still
+   growing. Neutralised by the reduced-motion block below. */
+@keyframes ewb-note-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+#wpos-chat-root .ewb-note-in,
+#wpchat-next-root .ewb-note-in {
+  animation: ewb-note-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   REDUCED MOTION — Respect OS accessibility setting (WCAG 2.3.3)
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ============================================================
+   COMPOSIO BYO SETUP MODAL
+   Portaled to <body> (outside #wpos-chat-root), so the chat-root
+   resets never reach it and WP admin's `input[type=text|password]`
+   styling (white bg, grey border — specificity beats the Tailwind
+   `bg-[...]` class) leaks in, rendering the fields white. Re-assert
+   the dark theme + design font here with !important so the modal
+   matches the rest of the connectors UI. Design tokens live on :root
+   so they resolve fine even outside the chat root.
+   ============================================================ */
+.ewb-composio-modal {
+  font-family: var(--font-geist);
+}
+.ewb-composio-modal input,
+.ewb-composio-modal select,
+.ewb-composio-modal textarea {
+  background-color: var(--bg-panel) !important;
+  border: 1px solid var(--border-input) !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  min-height: 0 !important;
+  line-height: 1.4 !important;
+  padding: 10px 12px !important;
+}
+.ewb-composio-modal input::placeholder,
+.ewb-composio-modal textarea::placeholder {
+  color: var(--text-dim) !important;
+  opacity: 1 !important;
+}
+/* Keep the input border identical on focus — reuse the resting --border-input
+   token so focusing a field doesn't shift its color. */
+.ewb-composio-modal input:focus,
+.ewb-composio-modal select:focus,
+.ewb-composio-modal textarea:focus {
+  border-color: var(--border-input) !important;
+}
+/* Kill the pale blue/yellow background Chrome paints on autofilled fields.
+   The modal portals to <body>, outside #wpos-chat-root, so the chat-root
+   autofill reset above doesn't reach it — re-assert it here. The 1000px inset
+   box-shadow paints the field's own dark bg over the browser's autofill layer. */
+.ewb-composio-modal input:-webkit-autofill,
+.ewb-composio-modal input:-webkit-autofill:hover,
+.ewb-composio-modal input:-webkit-autofill:focus,
+.ewb-composio-modal input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-panel) inset !important;
+  box-shadow: 0 0 0 1000px var(--bg-panel) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  caret-color: var(--text-primary);
+  border-color: var(--border-input) !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Connectors list — use Geist across the panel (search, rows, states) to
+   match the newer Figma surfaces. `!important` + the descendant wildcard
+   overrides the per-element inline `font-family: var(--font-content)` the
+   rows were built with, so no row-by-row edits are needed. */
+.ewb-connectors-geist,
+.ewb-connectors-geist * {
+  font-family: var(--font-geist) !important;
+}
+
+/* MCP Tools swatcher (#116) — shimmer sweep over the rotating "working"
+   status text. A bright band (var(--text-body)) glides left→right across the dim
+   base (#6E6E6E), clipped to the glyphs via background-clip:text. */
+.swatcher-shimmer {
+  background: linear-gradient(
+    100deg,
+    #6e6e6e 0%,
+    #6e6e6e 38%,
+    var(--text-body) 50%,
+    #6e6e6e 62%,
+    #6e6e6e 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: swatcher-shimmer 2.1s linear infinite;
+}
+@keyframes swatcher-shimmer {
+  0% {
+    background-position: 160% 0;
+  }
+  100% {
+    background-position: -60% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swatcher-shimmer {
+    animation: none;
+    color: var(--text-muted);
+    -webkit-text-fill-color: var(--text-muted);
+  }
+}
+
+/* Right-panel collapse/expand toggle chip. WP admin's reset forces every
+   chat-root <button> to a transparent background + inherited color with
+   !important, which strips the inline var(--surface-composer) chip and #797979 glyph. This
+   id+class selector is more specific, so its !important wins — keeping the
+   chip background visible and the icon (stroke=currentColor) at #797979 in
+   both the collapsed chat-area chip and the expanded right-panel bar. */
+#wpos-chat-root button.ewb-panel-toggle,
+#wpchat-next-root button.ewb-panel-toggle {
+  background-color: var(--surface-composer) !important;
+  color: #797979 !important;
+}
+
+/* Message Copy/Retry action icons (#433). The buttons inherit currentColor
+   for their lucide glyphs, but the plugin's `#wpos-chat-root button
+   { color: inherit !important }` @layer reset overrides any Tailwind text-[]
+   class, so the icons painted the inherited grey instead of #797979. id+class
+   specificity + !important (same trick as .ewb-panel-toggle) pins the grey to
+   match the rest of the UI glyphs; brighten on hover. */
+#wpos-chat-root button.ewb-msg-action,
+#wpchat-next-root button.ewb-msg-action {
+  /* #797979 per Atif; lighten slightly on hover. */
+  color: #797979 !important;
+  transition: color 0.15s ease !important;
+}
+#wpos-chat-root button.ewb-msg-action:hover,
+#wpchat-next-root button.ewb-msg-action:hover {
+  color: #b5b5b5 !important;
+}
+/* The lucide glyphs paint via `stroke="currentColor"`. The plugin's @layer
+   reset `button { color: inherit !important }` beats the unlayered `color`
+   rule above (a layered !important wins over an unlayered one regardless of
+   specificity), so the button's currentColor fell back to the inherited light
+   grey and the icons never took the intended tone. Pin the SVG stroke
+   DIRECTLY — the reset only touches `button`, not the inner svg — so
+   currentColor is bypassed and the color sticks in both states. */
+#wpos-chat-root button.ewb-msg-action svg,
+#wpchat-next-root button.ewb-msg-action svg {
+  color: #797979 !important;
+  stroke: #797979 !important;
+  transition: color 0.15s ease, stroke 0.15s ease !important;
+}
+#wpos-chat-root button.ewb-msg-action:hover svg,
+#wpchat-next-root button.ewb-msg-action:hover svg {
+  color: #b5b5b5 !important;
+  stroke: #b5b5b5 !important;
+}
+/* Light mode: the dark #b5b5b5 hover glyph is invisible on the light message
+   surface. In light, hover brightens toward the primary text tone. */
+:root[data-theme="light"] #wpos-chat-root button.ewb-msg-action:hover,
+:root[data-theme="light"] #wpchat-next-root button.ewb-msg-action:hover,
+:root[data-theme="light"] #wpos-chat-root button.ewb-msg-action:hover svg,
+:root[data-theme="light"] #wpchat-next-root button.ewb-msg-action:hover svg {
+  color: var(--text-body) !important;
+  stroke: var(--text-body) !important;
+}
+
+/* Response-actions overflow menu (kanban #777): copy / retry / feedback are
+   grouped under a single "···" trigger instead of standalone inline icons. */
+#wpos-chat-root .ewb-msg-menu,
+#wpchat-next-root .ewb-msg-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  /* Right-aligned: the trigger sits at the right edge of the footer row, so the
+     menu opens leftward to avoid clipping past the container edge. */
+  inset-inline-end: 0;
+  inset-inline-start: auto;
+  z-index: 50;
+  min-width: 168px;
+  padding: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  /* Match the user-message bubble: var(--surface-composer) fill, 1px var(--border-composer) border, no shadow. */
+  background: var(--surface-composer);
+  border: 1px solid var(--border-composer);
+  /* 12px = the radius the other Command Center menus/cards use (AttachMenu,
+     SlashCommandMenu, settings cards); --radius-md (10px) looked off. */
+  border-radius: 12px;
+  box-shadow: none;
+}
+#wpos-chat-root button.ewb-msg-menu-item,
+#wpchat-next-root button.ewb-msg-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-body) !important;
+  cursor: pointer;
+  text-align: start;
+  transition: background 0.12s ease, color 0.12s ease !important;
+}
+#wpos-chat-root button.ewb-msg-menu-item:hover,
+#wpchat-next-root button.ewb-msg-menu-item:hover {
+  /* was rgba(255,255,255,0.06)+#fff, which made the hovered row vanish on the
+     light menu. --surface-hover is the dropdown-row-hover token: dark #242424
+     (== the old overlay) so dark is unchanged, light #EAEAEA so it shows. */
+  background: var(--surface-hover);
+  color: var(--text-primary) !important;
+}
+#wpos-chat-root button.ewb-msg-menu-item svg,
+#wpchat-next-root button.ewb-msg-menu-item svg {
+  flex: 0 0 auto;
+  color: #9a9a9a !important;
+  stroke: #9a9a9a !important;
+}
+#wpos-chat-root button.ewb-msg-menu-item:hover svg,
+#wpchat-next-root button.ewb-msg-menu-item:hover svg {
+  color: var(--text-primary) !important;
+  stroke: var(--text-primary) !important;
+}
+/* Selected feedback keeps its accent colour even on hover. */
+#wpos-chat-root button.ewb-msg-menu-item.is-active-up svg,
+#wpchat-next-root button.ewb-msg-menu-item.is-active-up svg {
+  color: var(--accent-green) !important;
+  stroke: var(--accent-green) !important;
+}
+#wpos-chat-root button.ewb-msg-menu-item.is-active-down svg,
+#wpchat-next-root button.ewb-msg-menu-item.is-active-down svg {
+  color: var(--accent-orange) !important;
+  stroke: var(--accent-orange) !important;
+}
+
+/* ── Drag-and-drop attach hint (in-composer) ──────────────────────
+   Shown inside the prompt bubble while a file is dragged over the
+   chat: a flush dashed frame, a small stack of three tilted file
+   cards, and a compact label. Purely presentational — the real drop
+   handling lives in ChatInput.tsx. */
+.ewb-drop-overlay {
+  animation: ewb-drop-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes ewb-drop-in {
+  from { opacity: 0; transform: scale(0.985); }
+  to   { opacity: 1; transform: scale(1); }
+}
+/* One of the three tilted file cards in the drop hint. */
+.ewb-drop-card {
+  width: 30px;
+  height: 36px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-input);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+/* Attachment strip lives in a collapsible grid so the composer height animates
+   smoothly BOTH ways — grid-template-rows 0fr↔1fr interpolates to the natural
+   content height with no fixed max-height guess. Kept deliberately slow. The
+   inner cross-fades so tiles don't pop before the row has opened. */
+.ewb-attach-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ewb-attach-collapse[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+.ewb-attach-collapse > div {
+  opacity: 0;
+  transition: opacity 380ms ease;
+}
+.ewb-attach-collapse[data-open='true'] > div {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ewb-drop-overlay {
+    animation: none;
+  }
+  .ewb-attach-collapse,
+  .ewb-attach-collapse > div {
+    transition: none;
+  }
+}
+
+/* "Drive" pixel-grid loader (working indicator), recreated from beautifului.dev */
+@keyframes wpos-pixel-on {
+  0%, 100% { opacity: 0.15; }
+  18%, 42% { opacity: 1; }
+  62%      { opacity: 0.15; }
+}
+
+/* Subtle "flash" shimmer swept across working-state text (from beautifului.dev) */
+@keyframes wpos-shimmer-text {
+  0%   { background-position: 150% center; }
+  100% { background-position: -50% center; }
+}
+/* Verb switch: quick vertical flip-in */
+/* Verb/label change animation. A 2D fade + rise, NOT a 3D rotateX: a 3D
+   transform on a background-clip:text element (the shimmer verb) flickers /
+   drops the clipped gradient mid-rotation in Chrome, which read as a glitch on
+   every verb change. translateY composites cleanly with background-clip. */
+@keyframes wpos-verb-flip {
+  0%   { opacity: 0; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   LIGHT MODE control fixes (Ali 24 Aug, Grok-assisted audit).
+   These controls used dark-only fills that vanish or invert on the
+   near-white light surfaces: --surface-composer (#FFFFFF in light),
+   --surface-canvas (#FDFDFD), --W-GM (#FFFFFF), or a near-black chip.
+   Scoped to [data-theme="light"] so DARK is untouched; the extra
+   :root[attr] raises specificity so these win over the base !important.
+   ============================================================ */
+/* Support tab active label was white-on-light-grey. */
+:root[data-theme="light"] #wpos-chat-root button.ewb-support-tab.is-active,
+:root[data-theme="light"] #wpchat-next-root button.ewb-support-tab.is-active,
+:root[data-theme="light"] #wpos-chat-root button.ewb-support-tab.is-active:hover,
+:root[data-theme="light"] #wpchat-next-root button.ewb-support-tab.is-active:hover {
+  color: var(--text-primary) !important;
+}
+/* New-ticket hover fill was --surface-canvas (== the panel), invisible. */
+:root[data-theme="light"] #wpos-chat-root button.ewb-new-ticket-btn:hover,
+:root[data-theme="light"] #wpchat-next-root button.ewb-new-ticket-btn:hover {
+  background: var(--row-hover) !important;
+  background-color: var(--row-hover) !important;
+}
+/* Right-panel tab inactive hover was --surface-composer (#FFFFFF). */
+:root[data-theme="light"] #wpos-chat-root .rpt-tab--inactive:hover,
+:root[data-theme="light"] #wpchat-next-root .rpt-tab--inactive:hover {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+/* Preview-nav + doc-toolbar hover/active were --surface-composer. The
+   preview header's viewport trio and the inspect toggle (26 Aug) share the
+   same pressed fill, #FFFFFF on the #FDFDFD header: the pressed state was
+   invisible in light, so you could not tell whether inspect was on. */
+:root[data-theme="light"] #wpos-chat-root .preview-nav-btn:hover,
+:root[data-theme="light"] #wpchat-next-root .preview-nav-btn:hover,
+:root[data-theme="light"] #wpos-chat-root .preview-nav-btn--active,
+:root[data-theme="light"] #wpchat-next-root .preview-nav-btn--active,
+:root[data-theme="light"] #wpos-chat-root .preview-viewport-btn--active,
+:root[data-theme="light"] #wpchat-next-root .preview-viewport-btn--active,
+:root[data-theme="light"] #wpos-chat-root .preview-viewport-btn--inactive:hover,
+:root[data-theme="light"] #wpchat-next-root .preview-viewport-btn--inactive:hover,
+:root[data-theme="light"] #wpos-chat-root .doc-toolbar-btn:hover:not(:disabled),
+:root[data-theme="light"] #wpchat-next-root .doc-toolbar-btn:hover:not(:disabled) {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+/* One button hover in light mode: the Settings tab's (--row-hover).
+   These hovers point at tokens that are white or near white in light mode
+   (--bg-elevated, --bg-surface, --surface-menu, --surface-canvas), so on a
+   white page they did nothing and the button gave no sign it was live; the
+   rest landed on three different greys. Scoped to light and to :hover only:
+   dark never matches, and the tokens keep their other uses untouched. */
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--bg-elevated\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--bg-elevated\)\]:hover,
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--bg-surface\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--bg-surface\)\]:hover,
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--surface-menu\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--surface-menu\)\]:hover,
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--surface-canvas\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--surface-canvas\)\]:hover,
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--border-composer\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--border-composer\)\]:hover,
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--border-input\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--border-input\)\]:hover,
+:root[data-theme="light"] #wpos-chat-root .hover\:bg-\[var\(--row-active\)\]:hover,
+:root[data-theme="light"] #wpchat-next-root .hover\:bg-\[var\(--row-active\)\]:hover {
+  background-color: var(--row-hover) !important;
+}
+
+/* Settings nav hover was --surface-composer. */
+:root[data-theme="light"] #wpos-chat-root .ewb-settings-nav-item:hover,
+:root[data-theme="light"] #wpchat-next-root .ewb-settings-nav-item:hover {
+  background-color: var(--row-hover) !important;
+}
+/* Right-panel collapse toggle idle fill was --surface-composer (#FFFFFF). */
+:root[data-theme="light"] #wpos-chat-root button.ewb-panel-toggle,
+:root[data-theme="light"] #wpchat-next-root button.ewb-panel-toggle {
+  background-color: var(--surface-hover) !important;
+}
+/* Kebab + skills-category menu rows had no hover fill at all. */
+:root[data-theme="light"] #wpos-chat-root .ewb-menu-row:hover,
+:root[data-theme="light"] #wpchat-next-root .ewb-menu-row:hover,
+:root[data-theme="light"] #wpos-chat-root .ewb-menu-row:focus-visible,
+:root[data-theme="light"] #wpchat-next-root .ewb-menu-row:focus-visible,
+:root[data-theme="light"] #wpos-chat-root .ewb-skills-category-row:hover,
+:root[data-theme="light"] #wpchat-next-root .ewb-skills-category-row:hover,
+:root[data-theme="light"] #wpos-chat-root .ewb-skills-category-row:focus-visible,
+:root[data-theme="light"] #wpchat-next-root .ewb-skills-category-row:focus-visible {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+/* Report-bug close X was a near-black circle. */
+:root[data-theme="light"] #wpos-chat-root .rbm-close-x {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+/* Message ⋯ menu-item hover needs a visible fill in light; the base rule's
+   background is stripped by WP admin's `button{background:none!important}`,
+   so pin it with !important. Light-scoped: dark keeps its text-brighten-only
+   hover (no fill was ever shown there). */
+:root[data-theme="light"] #wpos-chat-root button.ewb-msg-menu-item:hover,
+:root[data-theme="light"] #wpchat-next-root button.ewb-msg-menu-item:hover {
+  background: var(--surface-hover) !important;
+  background-color: var(--surface-hover) !important;
+}
+/* Task card (InlineTaskCard) fill in light. Its --surface-composer fill is
+   #FFFFFF in light, which blends into the #FDFDFD canvas so stacked task
+   cards show no separation; in dark #1C1C1C sits distinctly on #171717.
+   Give it a subtle grey in light only (dark keeps --surface-composer).
+   !important beats the inline backgroundColor. */
+:root[data-theme="light"] #wpos-chat-root .ewb-inline-task-card,
+:root[data-theme="light"] #wpchat-next-root .ewb-inline-task-card {
+  background-color: #EEEEEE !important;
+}
+
+/* ============================================================
+   ONBOARDING CONFIRM — the migrate dialog (MigrateConfirm.tsx)
+   ============================================================
+   Portalled onto document.body for the same reason the toasts are, and so
+   outside every `#wpos-chat-root` rule above. The component inline-styles
+   itself; only what inline styles cannot do is here — keyframes, hover and
+   focus states, and WP admin's own `button` reset, which strips a background
+   and a border on its way past. */
+@keyframes wpos-confirm-scrim-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes wpos-confirm-panel-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Nothing moves for anyone who asked for nothing to move. The dialog still
+   appears — it is the answer to a click — it simply arrives rather than
+   travels. */
+@media (prefers-reduced-motion: reduce) {
+  [data-wpos-confirm-scrim],
+  [data-wpos-confirm-panel] {
+    animation-duration: 1ms !important;
+  }
+}
+
+/* WP admin styles bare `button` elements, and this dialog is outside the root
+   where that is already neutralised. Re-asserted rather than fought per
+   property, the way the toast's action link is. */
+body [data-wpos-confirm-btn] {
+  box-sizing: border-box !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  vertical-align: baseline !important;
+}
+
+body [data-wpos-confirm-btn]:focus-visible {
+  outline: 2px solid var(--focus-ring-accent) !important;
+  outline-offset: 2px !important;
+}
+
+body [data-wpos-confirm-btn][data-variant="cancel"]:hover:not(:disabled) {
+  background-color: #262626 !important;
+  border-color: #3D3D3D !important;
+  color: #EDEDED !important;
+}
+
+body [data-wpos-confirm-btn][data-variant="danger"]:hover:not(:disabled) {
+  background-color: #F0575C !important;
+  border-color: #F0575C !important;
+}
+
+body [data-wpos-confirm-btn]:disabled {
+  opacity: 0.6 !important;
+  cursor: not-allowed !important;
+}
+
+/* The panel keeps its side gutters on a phone-width admin screen, where 440px
+   is wider than the viewport. */
+@media (max-width: 600px) {
+  body [data-wpos-confirm-panel] {
+    padding: 22px 20px 18px !important;
+  }
+}
+
+/* ============================================================
+   ONBOARDING TOASTS — the bottom-right message box (Toast.tsx)
+   ============================================================
+   The stack is portalled onto document.body, which puts it OUTSIDE every
+   `#wpos-chat-root` rule above — so the component inline-styles itself and
+   only the two things inline styles cannot win are pinned here: a keyframes
+   name (inline styles cannot declare one) and WP admin's own `button` reset,
+   which strips the action link's background and colour on its way past. */
+@keyframes wpos-toast-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+body [data-wpos-toast-action] {
+  background: none !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  color: var(--link) !important;
+  text-decoration: underline !important;
+  cursor: pointer !important;
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 0 !important;
+}
+
+/* Out of the corner on a phone-width admin screen, where a 400px box docked
+   to the right edge is most of the viewport and sits under the WP admin bar's
+   own controls. */
+@media (max-width: 782px) {
+  body [data-wpos-toast-stack] {
+    left: 16px !important;
+    right: 16px !important;
+    bottom: 16px !important;
+    max-width: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body [data-wpos-toast] { animation: none !important; }
+}
+
+/* The limited-engine panel's head — the whole row is the disclosure button.
+   WP admin's `button { background: none !important }` and the `[data-styled]`
+   colour reset above both apply here, so the hover surface has to be asserted
+   at the same specificity. Radius is pinned to 0 because the panel's own
+   rounded corners are the ones that show; a radius on the row inside it draws
+   a second, smaller corner just inboard of the first. */
+body #wpos-chat-root button[data-onboarding-engine-toggle],
+body #wpchat-next-root button[data-onboarding-engine-toggle],
+body #wpos-chat-root button[data-onboarding-engine-toggle]:focus,
+body #wpchat-next-root button[data-onboarding-engine-toggle]:focus {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  color: inherit !important;
+  transition: background-color 160ms ease !important;
+}
+
+body #wpos-chat-root button[data-onboarding-engine-toggle]:hover,
+body #wpchat-next-root button[data-onboarding-engine-toggle]:hover {
+  background: #1F1F1F !important;
+  background-color: #1F1F1F !important;
+}
+
+/* Light theme: the inset (14px) skirt covers the middle of the cards' drop
+   shadow but not its ends, which reads as a milky band between the prompt box
+   and the Tasks/Questions card. Edge to edge, the gap is one even colour. */
+:root[data-theme="light"] #wpos-chat-root .wpc-stack-skirt,
+:root[data-theme="light"] #wpchat-next-root .wpc-stack-skirt {
+  left: 0 !important;
+  right: 0 !important;
+}
+
+/* Skill details: cherry-markdown's previewer sets word-break: break-all,
+   which split words mid-letter ("Bro / wser"). Wrap at word boundaries and
+   only break a word that can't fit on a line by itself. */
+#wpos-chat-root .ewb-skill-doc .cherry-previewer,
+#wpos-chat-root .ewb-skill-doc .cherry-previewer *,
+#wpchat-next-root .ewb-skill-doc .cherry-previewer,
+#wpchat-next-root .ewb-skill-doc .cherry-previewer * {
+  word-break: normal !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Model picker: a short rise-in so the menu reads as coming from the selector. */
+@keyframes ewb-model-menu-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.ewb-model-menu {
+  animation: ewb-model-menu-in 120ms ease-out;
+  transform-origin: bottom right;
+}
+
+/* Model selector in the composer: a rounded pill with a soft fill on hover and
+   while its menu is open. WP admin paints a square blue focus box on every
+   [role=button]; replace it with our own rounded ring, keyboard focus only. */
+.ewb-model-trigger {
+  color: var(--text-placeholder);
+  outline: none !important;
+  box-shadow: none !important;
+}
+.ewb-model-trigger:hover,
+.ewb-model-trigger.is-open {
+  color: var(--text-muted);
+  background: var(--surface-hover);
+}
+.ewb-model-trigger:focus-visible {
+  box-shadow: 0 0 0 2px var(--border-composer) !important;
+}
+
+/* Effort segments: WP admin's line-height and padding knock single-word
+   labels off centre ("Max" sat higher than "Low"). Pin them. */
+.ewb-effort-seg {
+  line-height: 1 !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+/* ── Right-to-left ──────────────────────────────────────────────────────────
+   The mount point carries the app's dir (ReactChatPage::mountPointHtml): the
+   user's Settings → Language choice, else the admin language's. Portals under
+   <body> mount in #wpos-portal-root, which carries the same dir. Layout
+   itself is handled by logical properties throughout the app; these rules
+   cover what logical properties cannot.
+
+   They match with :dir(rtl), the NEAREST dir="" ancestor, never an attribute
+   selector like [dir="rtl"] X: the plugin can be LTR inside an RTL admin (or
+   the reverse), and <html dir> must not leak into it. Nothing here matches in
+   LTR except the mixed-script rules, which are no-ops for LTR-only text. */
+
+/* Glyphs that point along the reading direction are mirrored. `scale` (not
+   `transform`) so it composes with the rotate() that disclosure chevrons
+   already carry inline: a chevron-right rotated 90deg still points down.
+   Non-directional or "physical" glyphs (external link, play, upload) are left
+   alone. */
+/* Only the directional glyphs the app actually uses are listed. */
+:is(
+  .lucide-chevron-right, .lucide-chevron-left,
+  .lucide-arrow-right, .lucide-arrow-left, .lucide-move-right,
+  .lucide-undo, .lucide-undo-2, .lucide-reply,
+  .lucide-corner-down-left, .lucide-send
+):dir(rtl) {
+  scale: -1 1;
+}
+
+/* Code, file paths, URLs and keys read left-to-right in every locale. They
+   stay LTR islands inside RTL text; isolate keeps surrounding punctuation from
+   reordering around them. */
+:is(pre, code, kbd, samp):dir(rtl) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Mixed-script text: each paragraph takes its direction from its own first
+   strong character, so an Arabic reply in an English admin (or an English
+   snippet in an Arabic one) aligns and orders correctly. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content :is(p, li, h1, h2, h3, h4, h5, h6, blockquote, td, th) {
+  unicode-bidi: plaintext;
+}
+:is(#wpos-chat-root, #wpchat-next-root) :is(textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])):not(.monaco-editor *, .CodeMirror *) {
+  unicode-bidi: plaintext;
+}
+
+/* The app's own copy is English. Inside an RTL layout an English sentence
+   would take the paragraph's RTL base direction and its trailing "?" or "."
+   would jump to the front. Ordering each block by its own content fixes the
+   punctuation (a full-width English block then aligns by its content, as
+   mixed-script text should). Zero specificity (:where), so it never outranks
+   a component's own rules. Message bodies have their own rule above. */
+:where(#wpos-chat-root, #wpchat-next-root, #wpos-portal-root) :where(h1, h2, h3, h4, h5, h6, p, label, li, [role="tooltip"]):where(:dir(rtl)):not(:where(.markdown-content *, pre *, code)) {
+  unicode-bidi: plaintext;
+}
+
+/* Opt-in for user-supplied labels (conversation titles…) in any direction:
+   each one is ordered and aligned by its own content. */
+:is(#wpos-chat-root, #wpchat-next-root) .ewb-bidi {
+  unicode-bidi: plaintext;
+}
+
+/* Settings → Language dropdown. It renders in #wpos-portal-root, outside
+   the app root, so WordPress admin's own input styles reach it: its blue
+   focus ring and border are taken off here. The list scrolls without a
+   visible scrollbar. */
+#wpos-portal-root .ewb-lang-search,
+#wpos-portal-root .ewb-lang-search:focus,
+#wpos-portal-root .ewb-lang-search:focus-visible {
+  border: 1px solid var(--B6-DM) !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: var(--B3-DM) !important;
+  color: var(--text-body) !important;
+  min-height: 0 !important;
+  line-height: normal !important;
+}
+/* Focus lifts the edge one step to --border-input, as every field in Settings
+   does; it is never a bright outline. (Written after the rule above, with the
+   same specificity, so its border-color wins.) */
+#wpos-portal-root .ewb-lang-search:focus,
+#wpos-portal-root .ewb-lang-search:focus-visible {
+  border-color: var(--border-input) !important;
+}
+#wpos-portal-root .ewb-lang-search::placeholder {
+  color: var(--text-dim);
+}
+
+/* The dropdown's trigger. The global `button:focus` reset sets
+   `border-color: inherit !important`, which on this button takes the surrounding
+   text colour: a bright white border the moment it is clicked. Hover, focus and
+   the open state all use the quiet --border-input edge instead; keyboard focus
+   keeps the thin line (WCAG 2.4.7) the other controls use. */
+#wpos-chat-root button.ewb-lang-trigger:hover,
+#wpchat-next-root button.ewb-lang-trigger:hover,
+#wpos-chat-root button.ewb-lang-trigger:focus,
+#wpchat-next-root button.ewb-lang-trigger:focus,
+#wpos-chat-root button.ewb-lang-trigger:active,
+#wpchat-next-root button.ewb-lang-trigger:active,
+#wpos-chat-root button.ewb-lang-trigger[aria-expanded="true"],
+#wpchat-next-root button.ewb-lang-trigger[aria-expanded="true"] {
+  border-color: var(--border-input) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+#wpos-chat-root button.ewb-lang-trigger:focus-visible,
+#wpchat-next-root button.ewb-lang-trigger:focus-visible {
+  outline: 1px solid var(--text-dim) !important;
+  outline-offset: 0 !important;
+}
+#wpos-portal-root .ewb-lang-list {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#wpos-portal-root .ewb-lang-list::-webkit-scrollbar {
+  display: none;
+}
+
+/* Site Agents popups (the experience editor) render on document.body, outside
+   the app root, so they bring their own base. */
+.rcp.rcp-layer { font-family: Geist, Inter Tight, ui-sans-serif, system-ui; color: var(--G2-DM); -webkit-font-smoothing: antialiased; }
+.rcp.rcp-layer *, .rcp.rcp-layer *::before, .rcp.rcp-layer *::after { box-sizing: border-box; }
+.rcp.rcp-layer input, .rcp.rcp-layer textarea, .rcp.rcp-layer select { box-shadow: none !important; font-family: inherit; min-height: 0; }
+.rcp.rcp-layer summary { list-style-position: inside; }
+
+/* ── Site Agents panel (panels/receptionist) ───────────────────
+   The resets above strip background/border/appearance from every
+   input, select, textarea and button with !important (WP admin's own
+   resets force that). The receptionist panel puts its form chrome back,
+   scoped to .rcp so nothing else changes. Buttons take their paint from
+   CSS variables set inline (ui.tsx paint()), so one rule serves every
+   button style and still beats the resets. */
+#wpos-chat-root .rcp input:not([type="range"]):not([type="color"]),
+#wpos-chat-root .rcp textarea,
+#wpos-chat-root .rcp select,
+#wpchat-next-root .rcp input:not([type="range"]):not([type="color"]),
+.rcp.rcp-layer input:not([type="range"]):not([type="color"]),
+#wpchat-next-root .rcp textarea,
+.rcp.rcp-layer textarea,
+#wpchat-next-root .rcp select,
+.rcp.rcp-layer select {
+  background: var(--B5-DM) !important;
+  background-color: var(--B5-DM) !important;
+  border: 1px solid var(--B6-DM) !important;
+  border-radius: 8px;
+  /* !important + the text-fill colour: the host page's (and the browser's autofill) text colours won over this, so an email
+     typed or filled in dark theme came out dim grey on the dark field. */
+  color: var(--G3-DM) !important;
+  -webkit-text-fill-color: var(--G3-DM);
+  caret-color: var(--G3-DM);
+}
+/* Sliders and colour pickers are clickable: show it. */
+#wpos-chat-root .rcp input[type="range"],
+#wpchat-next-root .rcp input[type="range"],
+.rcp.rcp-layer input[type="range"],
+#wpos-chat-root .rcp input[type="color"],
+#wpchat-next-root .rcp input[type="color"],
+.rcp.rcp-layer input[type="color"] { cursor: pointer; }
+/* Dropdowns look like the other fields: the page's resets strip the arrow, so draw one (a neutral chevron that reads in light and dark). */
+#wpos-chat-root .rcp select,
+#wpchat-next-root .rcp select,
+.rcp.rcp-layer select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 32px !important;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 12px !important;
+  border: 1px solid var(--border-input, var(--B7-DM)) !important;
+  border-radius: 8px;
+}
+#wpos-chat-root .rcp select:hover,
+#wpchat-next-root .rcp select:hover,
+.rcp.rcp-layer select:hover { border-color: var(--G0-DM) !important; }
+[dir="rtl"] .rcp select { background-position: left 12px center !important; }
+/* Placeholders read as hints, not values: the field's text-fill colour above would otherwise paint them like typed text. */
+#wpos-chat-root .rcp input::placeholder,
+#wpos-chat-root .rcp textarea::placeholder,
+#wpchat-next-root .rcp input::placeholder,
+#wpchat-next-root .rcp textarea::placeholder,
+.rcp.rcp-layer input::placeholder,
+.rcp.rcp-layer textarea::placeholder {
+  color: var(--G0-DM) !important;
+  -webkit-text-fill-color: var(--G0-DM) !important;
+  opacity: .75;
+}
+/* The open list of a native select is painted by the browser: without its own colours it stays white in dark theme. */
+#wpos-chat-root .rcp select option,
+#wpchat-next-root .rcp select option,
+.rcp.rcp-layer select option {
+  background-color: var(--B5-DM) !important;
+  color: var(--G3-DM) !important;
+  -webkit-text-fill-color: var(--G3-DM);
+}
+.rcp.rcp-layer input:-webkit-autofill,
+#wpos-chat-root .rcp input:-webkit-autofill,
+#wpchat-next-root .rcp input:-webkit-autofill {
+  -webkit-text-fill-color: var(--G3-DM) !important;
+  box-shadow: 0 0 0 1000px var(--B5-DM) inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+#wpos-chat-root .rcp input:not([type="range"]):not([type="color"]):focus,
+#wpos-chat-root .rcp textarea:focus,
+#wpos-chat-root .rcp select:focus,
+#wpchat-next-root .rcp input:not([type="range"]):not([type="color"]):focus,
+.rcp.rcp-layer input:not([type="range"]):not([type="color"]):focus,
+#wpchat-next-root .rcp textarea:focus,
+.rcp.rcp-layer textarea:focus,
+#wpchat-next-root .rcp select:focus,
+.rcp.rcp-layer select:focus {
+  border-color: var(--G1-DM) !important;
+}
+#wpos-chat-root .rcp select,
+#wpchat-next-root .rcp select,
+.rcp.rcp-layer select {
+  appearance: auto;
+  -webkit-appearance: menulist;
+}
+#wpos-chat-root .rcp input[type="range"],
+#wpchat-next-root .rcp input[type="range"],
+.rcp.rcp-layer input[type="range"] {
+  -webkit-appearance: auto !important;
+  appearance: auto !important;
+  accent-color: var(--G2-DM);
+  background: transparent !important;
+  height: 18px;
+}
+#wpos-chat-root .rcp input[type="color"],
+#wpchat-next-root .rcp input[type="color"],
+.rcp.rcp-layer input[type="color"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+}
+#wpos-chat-root .rcp button[data-rcp],
+#wpchat-next-root .rcp button[data-rcp],
+.rcp.rcp-layer button[data-rcp] {
+  background: var(--rcp-bg, transparent) !important;
+  border: var(--rcp-bd, 0) !important;
+  color: var(--rcp-fg, inherit) !important;
+}
+#wpos-chat-root .rcp button[data-rcp]:hover:not(:disabled),
+#wpchat-next-root .rcp button[data-rcp]:hover:not(:disabled),
+.rcp.rcp-layer button[data-rcp]:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+#wpos-chat-root .rcp button[data-rcp]:focus-visible,
+#wpchat-next-root .rcp button[data-rcp]:focus-visible,
+.rcp.rcp-layer button[data-rcp]:focus-visible {
+  outline: 2px solid var(--G2-DM) !important;
+  outline-offset: 2px;
+}
+
+/* New-chat demo (DragContextDemo): the dotted path's dashes flow toward the composer. */
+@keyframes ewb-drag-demo-dash {
+  to { stroke-dashoffset: -20; }
+}
+
+/* ── PermissionModal: wide, stacked, sticky-footer approval dialog ─────────── */
+.ewb-perm-card { position: relative; min-width: min(320px, calc(100vw - 32px)); overflow: hidden; display: flex; flex-direction: column; width: calc(100% - 32px); max-width: 420px; max-height: min(90vh, 900px); box-sizing: border-box; }
+.ewb-perm-card--gate { max-width: min(560px, 92vw); width: min(560px, 92vw); }
+.ewb-perm-header { flex: none; padding: 20px 22px 14px; }
+.ewb-perm-body { flex: 1 1 auto; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; padding: 0 22px 14px; overscroll-behavior: contain; }
+.ewb-perm-footer { flex: none; position: sticky; bottom: 0; gap: 2px; padding: 10px 14px 12px; background: var(--surface-composer); border-top: 1px solid var(--border-composer); border-radius: 0 0 16px 16px; }
+.ewb-perm-gate { background: var(--bg-panel); border: 1px solid var(--border-composer); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.ewb-perm-gate--irreversible { border-color: var(--border-composer); }
+.ewb-perm-what { margin: 0; font-size: 16px; font-weight: 600; line-height: 22px; color: var(--text-body); overflow-wrap: anywhere; }
+.ewb-perm-sub, .ewb-perm-note { margin: 0; font-size: 12px; color: var(--text-dim); overflow-wrap: anywhere; }
+.ewb-perm-irreversible { margin: 0; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.ewb-perm-rows { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.ewb-perm-row { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ewb-perm-row dt { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); }
+.ewb-perm-row dd { margin: 0; font-size: 13px; color: var(--text-muted); overflow-wrap: anywhere; }
+.ewb-perm-codewrap { border: 1px solid var(--border-composer); border-radius: 8px; overflow: hidden; min-width: 0; }
+.ewb-perm-codehead { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); background: var(--surface-hover); }
+.ewb-perm-copy, .ewb-perm-more { display: inline-flex; align-items: center; gap: 4px; background: transparent; border: none; cursor: pointer; font-size: 12px; color: var(--text-muted); padding: 2px 6px; border-radius: 6px; text-transform: none; letter-spacing: 0; }
+.ewb-perm-copy:hover, .ewb-perm-more:hover { color: var(--text-body); background: var(--border-composer); }
+.ewb-perm-code { margin: 0; direction: ltr; text-align: start; unicode-bidi: plaintext; width: 100%; box-sizing: border-box; padding: 10px 12px; max-height: min(40vh, 360px); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; line-height: 18px; color: var(--text-muted); background: var(--bg-panel); }
+.ewb-perm-reason { border-inline-start: 3px solid var(--border-composer); background: var(--surface-hover); border-start-end-radius: 8px; border-end-end-radius: 8px; padding: 8px 12px; min-width: 0; }
+.ewb-perm-reason-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--text-dim); }
+.ewb-perm-reason-text { margin: 4px 0 0; font-size: 13px; line-height: 19px; font-style: italic; color: var(--text-dim); overflow-wrap: anywhere; white-space: pre-wrap; }
+.ewb-perm-reason-text--clamped { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 520px) {
+  .ewb-perm-card--gate { width: 100vw; max-width: 100vw; max-height: 100dvh; border-radius: 0 !important; }
+  .ewb-perm-header, .ewb-perm-body, .ewb-perm-footer { padding-inline: 14px; }
+  .ewb-perm-footer { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* First-run starter cards (welcome screen). Same easing as the other entrances
+   (message-slide-in, ewb-drop-in). The cards rise in one after another, then on
+   hover lift 2px, brighten their border to --border-input and fill with
+   --surface-hover; the icon follows to --text-body and nudges up. Press settles
+   back down. Colours are the design-system tokens, so light and dark follow. */
+@keyframes ewb-starter-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ewb-starter-card {
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 160ms ease, border-color 160ms ease, box-shadow 200ms ease;
+  animation: ewb-starter-in 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.ewb-starter-card:hover,
+.ewb-starter-card:focus-visible {
+  transform: translateY(-2px);
+  background: var(--surface-hover) !important;
+  border-color: var(--border-input) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+.ewb-starter-card:active { transform: translateY(0); box-shadow: none; transition-duration: 90ms; }
+.ewb-starter-card .ewb-starter-icon { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms ease; }
+.ewb-starter-card:hover .ewb-starter-icon,
+.ewb-starter-card:focus-visible .ewb-starter-icon { transform: translateY(-1px) scale(1.08); color: var(--text-body) !important; }
+.ewb-starter-card:hover .ewb-starter-title,
+.ewb-starter-card:focus-visible .ewb-starter-title { color: var(--text-body); }
+@media (prefers-reduced-motion: reduce) {
+  .ewb-starter-card, .ewb-starter-card .ewb-starter-icon { animation: none; transition: background-color 160ms ease, border-color 160ms ease; }
+  .ewb-starter-card:hover, .ewb-starter-card:focus-visible, .ewb-starter-card:active { transform: none; box-shadow: none; }
+  .ewb-starter-card:hover .ewb-starter-icon, .ewb-starter-card:focus-visible .ewb-starter-icon { transform: none; }
+}
+
+/* Design System "propose first" checkbox: WP admin's forms.css hides the native box and
+   paints its own big tick, so put the platform checkbox back (box + border), as above. */
+body #wpos-chat-root input[data-ds-check][type="checkbox"],
+body #wpchat-next-root input[data-ds-check][type="checkbox"] {
+  -webkit-appearance: checkbox !important;
+  appearance: auto !important;
+  accent-color: #D9D9D9 !important;
+  width: 14px !important;
+  height: 14px !important;
+  min-width: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  background: none !important;
+  cursor: pointer !important;
+  content: normal !important;
+}
+body #wpos-chat-root input[data-ds-check][type="checkbox"]::before,
+body #wpchat-next-root input[data-ds-check][type="checkbox"]::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Permission prompt choices: no white/blue focus box (the primary choice is focused on open). A soft fill marks focus instead. */
+.ewb-perm-footer button,
+.ewb-perm-footer button:focus,
+.ewb-perm-footer button:focus-visible,
+.ewb-perm-footer button:active { outline: none !important; box-shadow: none !important; }
+.ewb-perm-footer button:focus-visible { background: var(--surface-hover); border-color: transparent; }

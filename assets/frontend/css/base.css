@@ -1,0 +1,49 @@
+/**
+ * WPOS - Frontend Base Styles
+ */
+
+/* Widget wrapper (new + legacy) */
+.wpc-widget,
+.ewb-widget {
+    position: relative;
+}
+
+/* Widget error display */
+.wpc-widget-error,
+.ewb-widget-error {
+    padding: 20px;
+    background: #fee;
+    border: 1px solid #fcc;
+    color: #c00;
+    border-radius: 4px;
+    font-family: monospace;
+}
+
+/* Icon base */
+.wpc-icon,
+.ewb-icon {
+    display: inline-block;
+    line-height: 1;
+}
+
+.wpc-svg-icon,
+.ewb-svg-icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: middle;
+}
+
+/* Responsive images */
+.wpc-widget img,
+.ewb-widget img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Clear floats */
+.wpc-widget::after,
+.ewb-widget::after {
+    content: '';
+    display: table;
+    clear: both;
+}

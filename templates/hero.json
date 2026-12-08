@@ -1,0 +1,44 @@
+{
+  "name": "hero_section",
+  "title": "Hero Section",
+  "category": "hero",
+  "description": "Full-width hero section with title, subtitle, and call-to-action button",
+  "template_data": {
+    "html_template": "<div class=\"hero-section\">\n  <div class=\"hero-content\">\n    <h1 class=\"hero-title\">{{ settings.title|default('Welcome to Our Site') }}</h1>\n    <p class=\"hero-subtitle\">{{ settings.subtitle|default('Discover amazing features and services') }}</p>\n    <a href=\"{{ settings.button_url|default('#') }}\" class=\"hero-button\">{{ settings.button_text|default('Get Started') }}</a>\n  </div>\n</div>",
+    "css_template": "#{{ uc_id }} .hero-section {\n  padding: 100px 20px;\n  text-align: center;\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n  color: white;\n}\n\n#{{ uc_id }} .hero-content {\n  max-width: 800px;\n  margin: 0 auto;\n}\n\n#{{ uc_id }} .hero-title {\n  font-size: 48px;\n  font-weight: bold;\n  margin-bottom: 20px;\n}\n\n#{{ uc_id }} .hero-subtitle {\n  font-size: 20px;\n  margin-bottom: 30px;\n  opacity: 0.9;\n}\n\n#{{ uc_id }} .hero-button {\n  display: inline-block;\n  padding: 15px 40px;\n  background: white;\n  color: #667eea;\n  text-decoration: none;\n  border-radius: 5px;\n  font-weight: bold;\n  transition: transform 0.3s ease;\n}\n\n#{{ uc_id }} .hero-button:hover {\n  transform: translateY(-2px);\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "text",
+            "name": "title",
+            "label": "Hero Title",
+            "default": "Welcome to Our Site"
+          },
+          {
+            "type": "textarea",
+            "name": "subtitle",
+            "label": "Subtitle",
+            "default": "Discover amazing features and services"
+          },
+          {
+            "type": "text",
+            "name": "button_text",
+            "label": "Button Text",
+            "default": "Get Started"
+          },
+          {
+            "type": "url",
+            "name": "button_url",
+            "label": "Button URL",
+            "default": "#"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "call_to_action",
+  "title": "Call to Action",
+  "category": "cta",
+  "description": "Call-to-action section with heading and button",
+  "template_data": {
+    "html_template": "<div class=\"cta-section\">\n  <div class=\"cta-content\">\n    <h2 class=\"cta-heading\">{{ settings.heading|default('Ready to Get Started?') }}</h2>\n    <p class=\"cta-text\">{{ settings.text|default('Join thousands of satisfied customers today') }}</p>\n    <a href=\"{{ settings.button_url|default('#') }}\" class=\"cta-button\">{{ settings.button_text|default('Sign Up Now') }}</a>\n  </div>\n</div>",
+    "css_template": "#{{ uc_id }} .cta-section {\n  padding: 80px 20px;\n  background: #f8f9fa;\n  text-align: center;\n}\n\n#{{ uc_id }} .cta-content {\n  max-width: 700px;\n  margin: 0 auto;\n}\n\n#{{ uc_id }} .cta-heading {\n  font-size: 36px;\n  font-weight: bold;\n  margin-bottom: 15px;\n  color: #333;\n}\n\n#{{ uc_id }} .cta-text {\n  font-size: 18px;\n  margin-bottom: 30px;\n  color: #666;\n}\n\n#{{ uc_id }} .cta-button {\n  display: inline-block;\n  padding: 18px 45px;\n  background: #28a745;\n  color: white;\n  text-decoration: none;\n  border-radius: 50px;\n  font-size: 18px;\n  font-weight: bold;\n  transition: background 0.3s ease, transform 0.3s ease;\n}\n\n#{{ uc_id }} .cta-button:hover {\n  background: #218838;\n  transform: scale(1.05);\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "text",
+            "name": "heading",
+            "label": "Heading",
+            "default": "Ready to Get Started?"
+          },
+          {
+            "type": "textarea",
+            "name": "text",
+            "label": "Description Text",
+            "default": "Join thousands of satisfied customers today"
+          },
+          {
+            "type": "text",
+            "name": "button_text",
+            "label": "Button Text",
+            "default": "Sign Up Now"
+          },
+          {
+            "type": "url",
+            "name": "button_url",
+            "label": "Button URL",
+            "default": "#"
+          }
+        ]
+      }
+    ]
+  }
+}

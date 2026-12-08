@@ -1,0 +1,80 @@
+{
+  "name": "feature_list",
+  "title": "Feature List",
+  "category": "feature",
+  "description": "List of features with icons and descriptions",
+  "template_data": {
+    "html_template": "<div class=\"feature-list\">\n  <h2 class=\"features-title\">{{ settings.title|default('Key Features') }}</h2>\n  <div class=\"features-grid\">\n    <div class=\"feature-item\">\n      <div class=\"feature-icon\">{{ settings.icon_1|default('✓') }}</div>\n      <h3 class=\"feature-name\">{{ settings.feature_1|default('Feature One') }}</h3>\n      <p class=\"feature-desc\">{{ settings.desc_1|default('Description of feature one') }}</p>\n    </div>\n    <div class=\"feature-item\">\n      <div class=\"feature-icon\">{{ settings.icon_2|default('✓') }}</div>\n      <h3 class=\"feature-name\">{{ settings.feature_2|default('Feature Two') }}</h3>\n      <p class=\"feature-desc\">{{ settings.desc_2|default('Description of feature two') }}</p>\n    </div>\n    <div class=\"feature-item\">\n      <div class=\"feature-icon\">{{ settings.icon_3|default('✓') }}</div>\n      <h3 class=\"feature-name\">{{ settings.feature_3|default('Feature Three') }}</h3>\n      <p class=\"feature-desc\">{{ settings.desc_3|default('Description of feature three') }}</p>\n    </div>\n  </div>\n</div>",
+    "css_template": "#{{ uc_id }} .feature-list {\n  padding: 60px 20px;\n}\n\n#{{ uc_id }} .features-title {\n  font-size: 36px;\n  font-weight: bold;\n  text-align: center;\n  margin-bottom: 50px;\n  color: #333;\n}\n\n#{{ uc_id }} .features-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));\n  gap: 40px;\n  max-width: 1200px;\n  margin: 0 auto;\n}\n\n#{{ uc_id }} .feature-item {\n  text-align: center;\n}\n\n#{{ uc_id }} .feature-icon {\n  width: 60px;\n  height: 60px;\n  margin: 0 auto 20px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  background: #667eea;\n  color: white;\n  border-radius: 50%;\n  font-size: 24px;\n  font-weight: bold;\n}\n\n#{{ uc_id }} .feature-name {\n  font-size: 20px;\n  font-weight: bold;\n  margin-bottom: 10px;\n  color: #333;\n}\n\n#{{ uc_id }} .feature-desc {\n  font-size: 16px;\n  color: #666;\n  line-height: 1.6;\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "text",
+            "name": "title",
+            "label": "Section Title",
+            "default": "Key Features"
+          },
+          {
+            "type": "text",
+            "name": "icon_1",
+            "label": "Feature 1 Icon",
+            "default": "✓"
+          },
+          {
+            "type": "text",
+            "name": "feature_1",
+            "label": "Feature 1 Name",
+            "default": "Feature One"
+          },
+          {
+            "type": "textarea",
+            "name": "desc_1",
+            "label": "Feature 1 Description",
+            "default": "Description of feature one"
+          },
+          {
+            "type": "text",
+            "name": "icon_2",
+            "label": "Feature 2 Icon",
+            "default": "✓"
+          },
+          {
+            "type": "text",
+            "name": "feature_2",
+            "label": "Feature 2 Name",
+            "default": "Feature Two"
+          },
+          {
+            "type": "textarea",
+            "name": "desc_2",
+            "label": "Feature 2 Description",
+            "default": "Description of feature two"
+          },
+          {
+            "type": "text",
+            "name": "icon_3",
+            "label": "Feature 3 Icon",
+            "default": "✓"
+          },
+          {
+            "type": "text",
+            "name": "feature_3",
+            "label": "Feature 3 Name",
+            "default": "Feature Three"
+          },
+          {
+            "type": "textarea",
+            "name": "desc_3",
+            "label": "Feature 3 Description",
+            "default": "Description of feature three"
+          }
+        ]
+      }
+    ]
+  }
+}

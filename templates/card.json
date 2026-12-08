@@ -1,0 +1,38 @@
+{
+  "name": "feature_card",
+  "title": "Feature Card",
+  "category": "card",
+  "description": "Card with icon, title, and description",
+  "template_data": {
+    "html_template": "<div class=\"feature-card\">\n  <div class=\"card-icon\">{{ settings.icon|default('⭐') }}</div>\n  <h3 class=\"card-title\">{{ settings.title|default('Feature Title') }}</h3>\n  <p class=\"card-description\">{{ settings.description|default('Feature description goes here') }}</p>\n</div>",
+    "css_template": "#{{ uc_id }} .feature-card {\n  padding: 30px;\n  background: white;\n  border-radius: 10px;\n  box-shadow: 0 4px 6px rgba(0,0,0,0.1);\n  text-align: center;\n  transition: transform 0.3s ease, box-shadow 0.3s ease;\n}\n\n#{{ uc_id }} .feature-card:hover {\n  transform: translateY(-5px);\n  box-shadow: 0 8px 12px rgba(0,0,0,0.15);\n}\n\n#{{ uc_id }} .card-icon {\n  font-size: 48px;\n  margin-bottom: 20px;\n}\n\n#{{ uc_id }} .card-title {\n  font-size: 24px;\n  font-weight: bold;\n  margin-bottom: 15px;\n  color: #333;\n}\n\n#{{ uc_id }} .card-description {\n  font-size: 16px;\n  color: #666;\n  line-height: 1.6;\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "text",
+            "name": "icon",
+            "label": "Icon (emoji or text)",
+            "default": "⭐"
+          },
+          {
+            "type": "text",
+            "name": "title",
+            "label": "Card Title",
+            "default": "Feature Title"
+          },
+          {
+            "type": "textarea",
+            "name": "description",
+            "label": "Description",
+            "default": "Feature description goes here"
+          }
+        ]
+      }
+    ]
+  }
+}

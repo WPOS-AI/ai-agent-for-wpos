@@ -1,0 +1,56 @@
+{
+  "name": "team_member",
+  "title": "Team Member Card",
+  "category": "team",
+  "description": "Team member profile with photo, name, role, and social links",
+  "template_data": {
+    "html_template": "<div class=\"team-member\">\n  <div class=\"member-photo\" style=\"background-image: url('{{ settings.photo_url|default('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mO4eechAAUoApeoUztyAAAAAElFTkSuQmCC') }}');\"></div>\n  <div class=\"member-info\">\n    <h3 class=\"member-name\">{{ settings.name|default('Team Member') }}</h3>\n    <p class=\"member-role\">{{ settings.role|default('Position') }}</p>\n    <p class=\"member-bio\">{{ settings.bio|default('Short bio about the team member') }}</p>\n    <div class=\"member-social\">\n      {% if settings.twitter_url %}\n        <a href=\"{{ settings.twitter_url }}\" class=\"social-link\" target=\"_blank\">Twitter</a>\n      {% endif %}\n      {% if settings.linkedin_url %}\n        <a href=\"{{ settings.linkedin_url }}\" class=\"social-link\" target=\"_blank\">LinkedIn</a>\n      {% endif %}\n    </div>\n  </div>\n</div>",
+    "css_template": "#{{ uc_id }} .team-member {\n  max-width: 300px;\n  margin: 0 auto;\n  background: white;\n  border-radius: 10px;\n  overflow: hidden;\n  box-shadow: 0 4px 10px rgba(0,0,0,0.1);\n  transition: transform 0.3s ease;\n}\n\n#{{ uc_id }} .team-member:hover {\n  transform: translateY(-5px);\n}\n\n#{{ uc_id }} .member-photo {\n  height: 300px;\n  background-size: cover;\n  background-position: center;\n  background-color: #f0f0f0;\n}\n\n#{{ uc_id }} .member-info {\n  padding: 25px;\n  text-align: center;\n}\n\n#{{ uc_id }} .member-name {\n  font-size: 24px;\n  font-weight: bold;\n  margin-bottom: 5px;\n  color: #333;\n}\n\n#{{ uc_id }} .member-role {\n  font-size: 16px;\n  color: #667eea;\n  margin-bottom: 15px;\n  font-weight: 500;\n}\n\n#{{ uc_id }} .member-bio {\n  font-size: 14px;\n  color: #666;\n  line-height: 1.6;\n  margin-bottom: 20px;\n}\n\n#{{ uc_id }} .member-social {\n  display: flex;\n  gap: 15px;\n  justify-content: center;\n}\n\n#{{ uc_id }} .social-link {\n  padding: 8px 16px;\n  background: #f0f0f0;\n  color: #333;\n  text-decoration: none;\n  border-radius: 5px;\n  font-size: 14px;\n  transition: background 0.3s ease;\n}\n\n#{{ uc_id }} .social-link:hover {\n  background: #667eea;\n  color: white;\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "url",
+            "name": "photo_url",
+            "label": "Photo URL",
+            "default": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mO4eechAAUoApeoUztyAAAAAElFTkSuQmCC"
+          },
+          {
+            "type": "text",
+            "name": "name",
+            "label": "Member Name",
+            "default": "Team Member"
+          },
+          {
+            "type": "text",
+            "name": "role",
+            "label": "Role/Position",
+            "default": "Position"
+          },
+          {
+            "type": "textarea",
+            "name": "bio",
+            "label": "Bio",
+            "default": "Short bio about the team member"
+          },
+          {
+            "type": "url",
+            "name": "twitter_url",
+            "label": "Twitter URL (optional)",
+            "default": ""
+          },
+          {
+            "type": "url",
+            "name": "linkedin_url",
+            "label": "LinkedIn URL (optional)",
+            "default": ""
+          }
+        ]
+      }
+    ]
+  }
+}

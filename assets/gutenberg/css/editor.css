@@ -1,0 +1,310 @@
+/**
+ * EWB Gutenberg Editor Styles
+ *
+ * Styles for EWB blocks in the Gutenberg editor.
+ *
+ * @package WPOS
+ */
+
+/* ==========================================================================
+   Block Wrapper
+   ========================================================================== */
+
+.wpc-gutenberg-block,
+.ewb-gutenberg-block {
+    position: relative;
+}
+
+.wpc-gutenberg-block.is-selected,
+.ewb-gutenberg-block.is-selected {
+    outline: 2px solid var(--wp-admin-theme-color, #007cba);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Loading & Error States
+   ========================================================================== */
+
+.wpc-gutenberg-block .components-placeholder,
+.ewb-gutenberg-block .components-placeholder {
+    min-height: 100px;
+}
+
+.wpc-gutenberg-block .components-spinner,
+.ewb-gutenberg-block .components-spinner {
+    margin: 0 auto;
+}
+
+.ewb-block-error {
+    padding: 20px;
+    background: #fef1f1;
+    border: 1px solid #dc3232;
+    border-radius: 4px;
+    color: #a00;
+}
+
+.ewb-block-error strong {
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* ==========================================================================
+   Control Panel Styles
+   ========================================================================== */
+
+.ewb-slider-control {
+    margin-bottom: 16px;
+}
+
+.ewb-slider-control .components-range-control {
+    margin-bottom: 8px;
+}
+
+.ewb-slider-control .components-select-control {
+    margin-top: -8px;
+}
+
+.ewb-link-control {
+    margin-bottom: 16px;
+}
+
+.ewb-link-control .components-toggle-control {
+    margin-top: 8px;
+}
+
+.ewb-dimensions-control {
+    margin-bottom: 16px;
+}
+
+.ewb-dimensions-control .components-flex {
+    margin-top: 8px;
+}
+
+.ewb-typography-control {
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #f6f7f7;
+    border-radius: 4px;
+}
+
+.ewb-typography-control .components-base-control {
+    margin-bottom: 16px;
+}
+
+.ewb-typography-control .components-base-control:last-child {
+    margin-bottom: 0;
+}
+
+.ewb-border-control {
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #f6f7f7;
+    border-radius: 4px;
+}
+
+.ewb-richtext-control {
+    margin-bottom: 16px;
+}
+
+.ewb-richtext-control label {
+    font-weight: 500;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.ewb-richtext-control [contenteditable] {
+    border: 1px solid #ccc;
+    padding: 8px;
+    min-height: 100px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.ewb-richtext-control [contenteditable]:focus {
+    border-color: var(--wp-admin-theme-color, #007cba);
+    box-shadow: 0 0 0 1px var(--wp-admin-theme-color, #007cba);
+    outline: none;
+}
+
+/* ==========================================================================
+   Media Control Styles
+   ========================================================================== */
+
+.ewb-media-control {
+    margin-bottom: 16px;
+}
+
+.ewb-media-control img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+    margin-bottom: 8px;
+}
+
+.ewb-media-control .components-button {
+    margin-right: 8px;
+}
+
+.ewb-gallery-control {
+    margin-bottom: 16px;
+}
+
+.ewb-gallery-control img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 2px;
+}
+
+/* ==========================================================================
+   Repeater Control Styles
+   ========================================================================== */
+
+.ewb-repeater-control {
+    margin-bottom: 16px;
+}
+
+.ewb-repeater-control .components-card {
+    margin-bottom: 8px;
+}
+
+.ewb-repeater-control .components-card-header {
+    padding: 8px 12px;
+    background: #f0f0f1;
+}
+
+.ewb-repeater-control .components-card-body {
+    padding: 12px;
+}
+
+.ewb-repeater-control .components-button.is-small {
+    padding: 4px;
+    min-width: auto;
+}
+
+/* ==========================================================================
+   Color Control Styles
+   ========================================================================== */
+
+.ewb-color-control .components-dropdown {
+    display: block;
+}
+
+.ewb-color-control .components-color-picker {
+    width: 100%;
+}
+
+/* ==========================================================================
+   Panel Styles
+   ========================================================================== */
+
+.wpc-gutenberg-block .components-panel__body,
+.ewb-gutenberg-block .components-panel__body {
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.wpc-gutenberg-block .components-panel__body-title,
+.ewb-gutenberg-block .components-panel__body-title {
+    font-weight: 500;
+}
+
+/* ==========================================================================
+   Preview Styles
+   ========================================================================== */
+
+.wpc-gutenberg-block .components-server-side-render,
+.ewb-gutenberg-block .components-server-side-render {
+    width: 100%;
+}
+
+/* Ensure widget preview content displays properly */
+.wpc-gutenberg-block .wpc-widget-wrapper,
+.ewb-gutenberg-block .wpc-widget-wrapper,
+.wpc-gutenberg-block .ewb-widget-wrapper,
+.ewb-gutenberg-block .ewb-widget-wrapper {
+    width: 100%;
+}
+
+/* Style for empty/placeholder state */
+.wpc-gutenberg-block .components-placeholder__label,
+.ewb-gutenberg-block .components-placeholder__label {
+    font-weight: 500;
+}
+
+.wpc-gutenberg-block .components-placeholder__instructions,
+.ewb-gutenberg-block .components-placeholder__instructions {
+    margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 782px) {
+    .ewb-dimensions-control .components-flex {
+        flex-direction: column;
+    }
+
+    .ewb-dimensions-control .components-text-control {
+        width: 100% !important;
+    }
+}
+
+/* ==========================================================================
+   Block Alignment
+   ========================================================================== */
+
+.wpc-gutenberg-block.alignwide,
+.ewb-gutenberg-block.alignwide {
+    max-width: var(--wp--style--global--wide-size, 1200px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.wpc-gutenberg-block.alignfull,
+.ewb-gutenberg-block.alignfull {
+    max-width: none;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    width: 100vw;
+}
+
+/* ==========================================================================
+   Block Category Icon
+   ========================================================================== */
+
+.block-editor-inserter__menu .editor-block-list-item-ewb {
+    /* Style for EWB blocks in inserter */
+}
+
+.block-editor-inserter__menu .block-editor-block-types-list__item[data-category="wpos"] .block-editor-block-types-list__item-icon {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border-radius: 4px;
+}
+
+/* ==========================================================================
+   Dark Mode Support
+   ========================================================================== */
+
+@media (prefers-color-scheme: dark) {
+    .ewb-typography-control,
+    .ewb-border-control {
+        background: #2f2f2f;
+    }
+
+    .ewb-repeater-control .components-card-header {
+        background: #2f2f2f;
+    }
+
+    .ewb-block-error {
+        background: #3d1f1f;
+        border-color: #b32d2e;
+    }
+}
+
+/* WordPress admin dark mode */
+body.admin-color-modern .ewb-typography-control,
+body.admin-color-modern .ewb-border-control {
+    background: #2c3338;
+}

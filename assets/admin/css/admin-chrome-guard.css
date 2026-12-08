@@ -1,0 +1,51 @@
+/*
+ * Keep WordPress's own admin chrome out of the chat bundle's global reset.
+ *
+ * assets/chat-react/chat.css is a Tailwind build and ships Preflight, whose
+ * rules are written against `*`, `::before`, `::after` and bare element names
+ * — none of them scoped to #wpos-chat-root. The stylesheet only loads on
+ * the chat screen, but on that screen it restyles every element on the page,
+ * WordPress's sidebar and admin bar included.
+ *
+ * The one that shows is `*, ::before, ::after { box-sizing: border-box }`.
+ * Sidebar icons are drawn as a ::before carrying an explicit height plus
+ * vertical padding (Elementor's is `height: 20px; padding: 7px 0`), which
+ * under the browser default content-box measures 34px and exactly fills the
+ * 34px row. Under border-box the padding is taken out of the height instead,
+ * so the glyph loses 7px off the top of its box and rides up out of line with
+ * its label. Elementor is the visible case because Elementor is the plugin
+ * that sets that height; the dashicons rows leave it auto and don't move.
+ *
+ * Scoping Preflight itself is not an option: the chat UI portals modals,
+ * lightboxes and menus straight to document.body, so they render outside
+ * #wpos-chat-root and need the same reset the app inside it gets.
+ *
+ * So this restores the initial values over the chrome regions instead.
+ * :where() keeps the container list at zero specificity, which leaves every
+ * real WordPress rule (all id- or class-based) winning as usual. The leading
+ * `body` exists only to out-specify Preflight's bare `*` / `img` selectors by
+ * one element, so source order stops mattering — under Vite HMR the bundle's
+ * CSS is injected by JS and lands after everything wp_enqueue_style printed.
+ *
+ * Enqueued from ReactChatPage::enqueueAssets, next to the bundle it guards.
+ */
+
+body :where(#wpadminbar, #adminmenumain, #wpfooter, #screen-meta, #screen-meta-links, #wp-auth-check-wrap),
+body :where(#wpadminbar, #adminmenumain, #wpfooter, #screen-meta, #screen-meta-links, #wp-auth-check-wrap) *,
+body :where(#wpadminbar, #adminmenumain, #wpfooter, #screen-meta, #screen-meta-links, #wp-auth-check-wrap) *::before,
+body :where(#wpadminbar, #adminmenumain, #wpfooter, #screen-meta, #screen-meta-links, #wp-auth-check-wrap) *::after {
+    box-sizing: content-box;
+    border-width: medium;
+    border-style: none;
+    border-color: currentColor;
+}
+
+/*
+ * Preflight also turns every replaced element into a block and re-baselines
+ * it (`img, svg, video, … { display: block; vertical-align: middle }`), which
+ * moves avatars and inline SVG icons in the admin bar off WordPress's grid.
+ */
+body :where(#wpadminbar, #adminmenumain, #wpfooter, #screen-meta, #screen-meta-links, #wp-auth-check-wrap) :is(img, svg, video, canvas, audio, iframe, embed, object) {
+    display: inline;
+    vertical-align: baseline;
+}

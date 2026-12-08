@@ -1,0 +1,764 @@
+/* ============================================================
+   MARKDOWN CONTENT — Scoped styles for rendered markdown
+   Best practices from Claude, ChatGPT, Copilot research:
+   - 16px base, 1.625 line-height, 16px paragraph spacing
+   - 24px list indent, 6px list-item gap
+   - 11px code-block border-radius, 16px code-block margin
+   ============================================================ */
+
+.markdown-content {
+  font-size: 16px;
+  line-height: 1.625;
+  color: var(--text-body);
+  font-family: var(--font-content);
+  font-weight: 500;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Assistant chat responses use Geist. The selector beats the PHP-emitted
+   `#wpos-chat-root { font-family: Reddit Sans !important; }` reset by
+   scoping under the same id. Code, kbd and file-path chips are EXCLUDED so
+   they stay monospace and read as literals: the old blanket `*` splat painted
+   them Geist too, which made inline_code and workspace paths look like UI
+   labels instead of code. */
+:is(#wpos-chat-root, #wpchat-next-root) .assistant-msg-geist,
+:is(#wpos-chat-root, #wpchat-next-root) .assistant-msg-geist *:not(code):not(pre):not(kbd):not(.inline-code):not(.ewb-workspace-link) {
+  font-family: var(--font-geist) !important;
+}
+:is(#wpos-chat-root, #wpchat-next-root) .assistant-msg-geist :is(code, pre, kbd, .inline-code, .ewb-workspace-link) {
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace !important;
+}
+
+/* ============================================================
+   ASSISTANT RESPONSE TYPOGRAPHY, single source of truth (22 Aug 2026 audit,
+   measured against ChatGPT / Claude / Linear / beUI). Scoped to the compound
+   `.markdown-content.assistant-msg-geist` so it (a) leaves the shared
+   ArtifactPanel markdown untouched and (b) wins over both the base and the
+   older override rule sets by specificity, not source order.
+   Body 15 / 500 / 1.6 / text-body. Three heading levels only: 20 / 18 / 15,
+   all 600 / text-primary (h4 to h6 alias to h3). Bold is 600 with a color
+   lift, never heavier than a heading. No auto dividers. All sizes in px.
+   ============================================================ */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist {
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 500;
+  color: var(--text-body);
+}
+
+/* Headings: three visual levels. px, not em, so a wrapper class cannot retune. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 24px 0 8px;
+  letter-spacing: 0;
+}
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist h1 { font-size: 20px; line-height: 26px; letter-spacing: -0.01em; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist h2 { font-size: 18px; line-height: 24px; letter-spacing: -0.01em; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist :is(h3, h4, h5, h6) { font-size: 15px; line-height: 22px; }
+
+/* First / last block flush. Direct-child combinator so nested wrappers (image
+   segments) never fire the flush mid-answer. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist > :first-child { margin-top: 0; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist > :last-child { margin-bottom: 0; }
+
+/* Paragraphs + emphasis. Bold is 600 (color does the lift, not extra weight). */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist p { margin: 0 0 16px; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist :is(strong, b) { font-weight: 600; color: var(--text-primary); }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist :is(em, i) { font-style: italic; color: inherit; }
+
+/* Lists: hanging markers, 4px item gap, padding (not margin) for nesting so
+   the gap does not collapse through the li. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist :is(ul, ol) {
+  margin: 0 0 16px;
+  padding-inline-start: 22px;
+  list-style-position: outside;
+}
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist li {
+  padding-inline-start: 8px;
+  margin-bottom: 4px;
+  line-height: inherit;
+}
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist li:last-child { margin-bottom: 0; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist li::marker { color: var(--text-dim); }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist li > :is(ul, ol) { margin: 0; padding-top: 4px; padding-bottom: 4px; }
+
+/* Blockquote: not italic (agent quotes are often literal WP copy/settings),
+   quieter 2px bar. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist blockquote {
+  border-inline-start: 2px solid var(--border-input);
+  padding-inline-start: 12px;
+  margin: 16px 0;
+  color: var(--text-muted);
+  font-style: normal;
+}
+
+/* Horizontal rule: quiet, opt-in only (never generated by CSS). */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 24px 0;
+}
+
+/* Inline code + code block on the token grid. Family restored to mono above. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist .inline-code {
+  font-size: 13px;
+  font-weight: 400;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--inline-code-bg);
+  border: 1px solid var(--border-input);
+  color: var(--text-primary);
+}
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content.assistant-msg-geist .code-block { border-radius: 10px; }
+
+/* --- Paragraphs --- */
+/* Claude/ChatGPT use generous paragraph rhythm — ~18px between blocks reads
+   calmer than the previous 16px. */
+.markdown-content p {
+  margin-bottom: 14px;
+}
+
+.markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+/* Tighten spacing when paragraph directly follows a heading */
+.markdown-content h1 + p,
+.markdown-content h2 + p,
+.markdown-content h3 + p,
+.markdown-content h4 + p {
+  margin-top: 0;
+}
+
+/* --- Headings --- */
+/* Stronger hierarchy + more top space so sections read as distinct blocks
+   (ChatGPT-style structure). */
+.markdown-content h1,
+.markdown-content h2,
+.markdown-content h3,
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 {
+  font-weight: 600;
+  margin-top: 28px;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.markdown-content h1:first-child,
+.markdown-content h2:first-child,
+.markdown-content h3:first-child,
+.markdown-content h4:first-child {
+  margin-top: 0;
+}
+
+.markdown-content h1 { font-size: 1.5em; font-weight: 650; }
+.markdown-content h2 { font-size: 1.3em; }
+.markdown-content h3 { font-size: 1.15em; }
+.markdown-content h4,
+.markdown-content h5,
+.markdown-content h6 { font-size: 1em; }
+
+/* --- Lists --- */
+.markdown-content ul,
+.markdown-content ol {
+  margin-inline-start: 24px;
+  margin-bottom: 14px;
+}
+
+.markdown-content ul { list-style-type: disc; }
+.markdown-content ol { list-style-type: decimal; }
+
+.markdown-content li {
+  padding-inline-start: 6px;
+  margin-bottom: 8px;
+  line-height: 1.7;
+}
+
+/* Muted bullet / number markers (Claude/ChatGPT style — the marker sits back
+   so the item text leads). */
+.markdown-content li::marker {
+  color: var(--text-dim);
+}
+
+.markdown-content li:last-child {
+  margin-bottom: 0;
+}
+
+/* Nested lists */
+.markdown-content li > ul,
+.markdown-content li > ol {
+  margin-top: 6px;
+  margin-bottom: 6px;
+}
+
+/* Remove bottom margin when list is last child (prevents double spacing) */
+.markdown-content ul:last-child,
+.markdown-content ol:last-child {
+  margin-bottom: 0;
+}
+
+/* --- Blockquote --- */
+.markdown-content blockquote {
+  border-inline-start: 3px solid var(--text-dim);
+  padding-inline-start: 16px;
+  margin: 16px 0;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* --- Horizontal rule --- */
+.markdown-content hr {
+  border: none;
+  border-top: 1px solid var(--border-input);
+  margin: 20px 0;
+}
+
+/* --- Links --- */
+/* Specificity boost: #id via :is() beats the global reset
+   #wpos-chat-root a { color: inherit; text-decoration: none; } */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content a.markdown-link {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content a.markdown-link:hover {
+  color: var(--link-hover);
+}
+
+/* Workspace path mentions — clickable, no href; click handler opens ArtifactPanel. */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content a.ewb-workspace-link {
+  color: var(--link-workspace);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  font-family: "SF Mono", "Monaco", "Inconsolata", "Roboto Mono", monospace;
+  font-size: 0.92em;
+  background: var(--link-chip-bg);
+  padding: 1px 4px;
+  border-radius: 3px;
+  transition: background-color 120ms, color 120ms;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content a.ewb-workspace-link:hover {
+  color: var(--link-workspace-hover);
+  background: var(--link-chip-bg-hover);
+}
+
+/* --- Bold / Italic --- */
+.markdown-content strong,
+.markdown-content b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.markdown-content em,
+.markdown-content i {
+  font-style: italic;
+}
+
+/* --- Inline code --- */
+.markdown-content .inline-code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--inline-code-bg);
+  border: 1px solid rgba(94, 93, 89, 0.25);
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  font-size: 0.875em;
+  color: var(--text-primary);
+}
+
+/* --- Code blocks --- */
+.markdown-content .code-block {
+  margin: 16px 0;
+  border-radius: 11px;
+  background: var(--code-bg);
+  box-shadow: 0 0 0 1px var(--code-border);
+  overflow: hidden;
+}
+
+.markdown-content .code-block .code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 0;
+  padding-inline: 16px 8px;
+  min-height: 32px;
+  background: var(--code-header-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.markdown-content .code-block .code-lang {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* No language on the fence: strip the header's chrome, but keep the row in the
+   flow. The Copy button used to float over the code (position:absolute, top
+   right) — a horizontally scrolling <code> can never get out from under an
+   overlay, so every long line ran straight through the button. Giving the
+   button its own row costs a few pixels and makes the collision impossible. */
+.markdown-content .code-block[data-language=''] .code-header {
+  background: transparent;
+  border-bottom: none;
+  justify-content: flex-end;
+  min-height: 0;
+  padding: 6px 6px 0;
+}
+
+/* The header row already supplies the top gap for these blocks. */
+.markdown-content .code-block[data-language=''] code {
+  padding-top: 8px;
+}
+
+/* Copy button in code header */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content .code-block .code-copy-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-dim);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-system);
+  transition: color 0.15s;
+  border-radius: 4px;
+  line-height: normal;
+  min-height: 0;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content .code-block .code-copy-btn:hover {
+  color: var(--text-body);
+  background: var(--code-copy-hover);
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content .code-block .code-copy-btn.copied {
+  color: var(--accent-green);
+}
+
+.markdown-content .code-block code {
+  display: block;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--syn-text);
+  white-space: pre;
+}
+
+/* --- Syntax highlighting (VS Code Dark+ inspired) --- */
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-keyword,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-selector-tag,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-deletion { color: var(--syn-keyword); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-string,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-addition { color: var(--syn-string); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-number,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-literal { color: var(--syn-number); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-comment,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-quote { color: var(--syn-comment); font-style: italic; }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-built_in,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-type { color: var(--syn-type); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-title,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-title\.class_,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-title\.function_ { color: var(--syn-function); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-variable,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-template-variable { color: var(--syn-variable); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-attr,
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-attribute { color: var(--syn-variable); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-tag { color: var(--syn-tag); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-name { color: var(--syn-type); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-regexp { color: var(--syn-regexp); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-symbol { color: var(--syn-number); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-meta { color: var(--syn-tag); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-params { color: var(--syn-text); }
+
+:is(.markdown-content .code-block, .ewb-code) code.hljs .hljs-punctuation { color: var(--syn-text); }
+
+/* --- Tables --- (kanban #529)
+   Goals:
+     • Card-shaped scroll container with a 1px B6-DM stroke + 8px radius
+       so the table reads as one self-contained surface against the chat bg.
+     • Bordered GRID: 1px B6-DM divider lines between BOTH rows and columns —
+       the grid defines structure, not colour. (Replaced the earlier
+       horizontal-only dividers per #529's bordered-grid request.)
+     • Header row: bold W3-LM text on the same uniform B5-DM fill; the grid
+       line + weight set it apart (no separate header tint).
+     • Body cells: Geist 14/22, G2-DM. Generous 14px vertical padding so
+       rows aren't cramped against the divider line.
+     • NO zebra striping — every body row shares one uniform B5-DM bg. */
+/* WP admin paints `table`/`td`/`th` with a non-transparent grey fill via
+   `!important` host CSS, which leaks through any var(--surface-composer) rule we set
+   without `!important`. All bg colors below are !important so the table
+   actually reads as one uniform var(--surface-composer) surface inside the chat. */
+/* Table block wraps the scrolling table + its floating action toolbar so the
+   toolbar isn't clipped by the table-wrapper's overflow. */
+.markdown-content .table-block {
+  position: relative;
+  margin: 16px 0;
+}
+.markdown-content .table-block .table-wrapper {
+  margin: 0;
+}
+/* Toolbar floats in the table's top-right corner, on the header strip, always
+   visible. Absolute on .table-block (NOT inside the scrolling .table-wrapper)
+   so it stays pinned to the visible corner and isn't clipped by overflow.
+   A left→right gradient (transparent → header bg) fades the header text out
+   under the icon instead of a hard box. pointer-events: none lets clicks reach
+   the header except on the button itself. */
+.markdown-content .table-actions {
+  position: absolute;
+  top: 1px;
+  inset-inline-end: 1px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding-inline-start: 40px;
+  padding-inline-end: 10px;
+  background: linear-gradient(to right, transparent 0, var(--surface-composer) 40px);
+  /* round the top-right corner to match the table card (8px radius, inset 1px
+     by the card border) so the gradient bg doesn't square off the corner. */
+  border-start-end-radius: 7px;
+  pointer-events: none;
+}
+/* RTL: the toolbar sits in the top-LEFT corner, so the fade runs the other way. */
+.markdown-content .table-actions:dir(rtl) {
+  background: linear-gradient(to left, transparent 0, var(--surface-composer) 40px);
+}
+/* ID-prefixed + !important so WP admin's button reset (transparent bg /
+   inherit color) can't strip the chip; svg stroke pinned directly (the reset
+   only touches `button`, so currentColor would otherwise fall back to grey). */
+/* No box behind the icon — just the glyph (clickable). */
+#wpos-chat-root .markdown-content .table-action-btn,
+#wpchat-next-root .markdown-content .table-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  cursor: pointer;
+  pointer-events: auto;
+}
+#wpos-chat-root .markdown-content .table-action-btn svg,
+#wpchat-next-root .markdown-content .table-action-btn svg {
+  stroke: var(--text-muted) !important;
+}
+#wpos-chat-root .markdown-content .table-action-btn:hover svg,
+#wpchat-next-root .markdown-content .table-action-btn:hover svg {
+  stroke: var(--text-body) !important;
+}
+
+.markdown-content .table-wrapper {
+  margin: 16px 0;
+  /* #579 — table must NEVER scroll (no horizontal/vertical scrollbar). All
+     columns fit within the available width via table-layout:fixed + cell
+     word-wrap below; overflow hidden also clips the card-stroke corners clean. */
+  /* Cells stay on ONE line (no wrap); if that exceeds the width, scroll
+     horizontally rather than breaking the text across lines. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* transparent so the chat bg shows through (overrides WP admin's grey
+     table fill which is set with !important). */
+  background: transparent !important;
+  border: 1px solid var(--border-composer);
+  border-radius: 8px;
+}
+
+/* Visible horizontal scrollbar for the table — the global var(--bg-panel) thumb is
+   invisible on the dark bg and macOS hides overlay scrollbars, so the user
+   couldn't see it. ID-prefixed to beat the global `::-webkit-scrollbar` rule.
+   Explicitly styling ::-webkit-scrollbar also forces always-visible (non-
+   overlay) scrollbars on macOS Chrome/Safari. */
+#wpos-chat-root .markdown-content .table-wrapper::-webkit-scrollbar,
+#wpchat-next-root .markdown-content .table-wrapper::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+#wpos-chat-root .markdown-content .table-wrapper::-webkit-scrollbar-track,
+#wpchat-next-root .markdown-content .table-wrapper::-webkit-scrollbar-track {
+  background: transparent;
+}
+/* Thumb hidden by default — reveal only while hovering the table. */
+#wpos-chat-root .markdown-content .table-wrapper::-webkit-scrollbar-thumb,
+#wpchat-next-root .markdown-content .table-wrapper::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+}
+#wpos-chat-root .markdown-content .table-wrapper:hover::-webkit-scrollbar-thumb,
+#wpchat-next-root .markdown-content .table-wrapper:hover::-webkit-scrollbar-thumb {
+  background: #5a5a5a;
+}
+#wpos-chat-root .markdown-content .table-wrapper:hover::-webkit-scrollbar-thumb:hover,
+#wpchat-next-root .markdown-content .table-wrapper:hover::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+/* Firefox — transparent until the table is hovered. */
+#wpos-chat-root .markdown-content .table-wrapper,
+#wpchat-next-root .markdown-content .table-wrapper {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+#wpos-chat-root .markdown-content .table-wrapper:hover,
+#wpchat-next-root .markdown-content .table-wrapper:hover {
+  scrollbar-color: #5a5a5a transparent;
+}
+
+.markdown-content .markdown-table {
+  width: 100%;
+  /* #579 — auto layout sizes each column to its content (narrow "Scoping"/
+     "Images" columns leave more room for "Widget"/"Animation" text), while
+     width:100% + overflow-wrap on cells keeps the table within the card so it
+     still never scrolls. (fixed layout starved the text columns -> mid-word
+     breaks.) */
+  table-layout: auto;
+  font-family: var(--font-geist, 'Geist', 'Inter Tight', ui-sans-serif, system-ui);
+  font-size: 14px;
+  line-height: 22px;
+  border-collapse: collapse;
+  background: transparent !important;
+}
+
+.markdown-content .markdown-table th,
+.markdown-content .markdown-table td {
+  /* #579 — tighter padding so columns have room for their words (the old
+     20px side padding forced mid-word breaks in the 7-col audit table). */
+  padding: 10px 14px;
+  text-align: start;
+  vertical-align: top;
+  /* Keep every cell on a SINGLE line — the wrapper scrolls horizontally
+     instead of breaking text across lines (looked messy). */
+  white-space: nowrap;
+  /* #529 — bordered grid. Only border-right + border-bottom are set so each
+     internal boundary draws a SINGLE line under border-collapse (no doubled
+     borders). The outermost edges are stripped below so they don't double
+     the .table-wrapper's own 1px card stroke. */
+  border: 0;
+  border-inline-end: 1px solid var(--border-composer);
+  border-bottom: 1px solid var(--border-composer);
+  background: transparent !important;
+}
+
+/* #529 — uniform body background: every row shares B5-DM, the grid lines
+   (above) separate them instead of alternating colours. Replaces the old
+   tbody tr:nth-child(odd/even) zebra striping. */
+.markdown-content .markdown-table tbody tr,
+.markdown-content .markdown-table tbody tr td {
+  background: transparent !important;
+}
+
+/* Strip the grid's OUTER edges so they don't double the card wrapper's
+   stroke: the last column's right edge and the last row's bottom edge are
+   the card's own borders. */
+.markdown-content .markdown-table th:last-child,
+.markdown-content .markdown-table td:last-child {
+  border-inline-end: 0;
+}
+
+.markdown-content .markdown-table tr:last-child th,
+.markdown-content .markdown-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.markdown-content .markdown-table thead th {
+  /* body is transparent; the header keeps the table's original fill
+     (B5 var(--surface-composer)) so the header strip stands out against the transparent rows. */
+  background: var(--surface-composer) !important;
+  font-weight: 600;
+  /* !important so WP admin's th color reset can't dim the header label. */
+  color: var(--W3-LM) !important;
+  /* #579 — add a bottom border under the header, slightly more visible than
+     the B6 #222222 grid lines. */
+  border-bottom: 1px solid var(--border-composer);
+  /* Slightly tighter line-height in header so the bold label reads as
+     a single tidy strip across the top of the card. */
+  line-height: 20px;
+}
+
+.markdown-content .markdown-table tbody td {
+  color: var(--text-muted);
+  /* #579 — content (body cell) font reduced by 1px (14 → 13). Body row
+     background is intentionally left untouched. */
+  font-size: 13px;
+}
+
+/* Inline code inside table cells — pill-shaped chip with a subtle B5-DM
+   bg so e.g. `~/.claude/keybindings.json` reads as a distinct path
+   without breaking row baseline alignment. Tokens: B5-DM bg + B7-DM
+   stroke + W3-LM text — same palette the skills/preview chips use. */
+.markdown-content .markdown-table code {
+  background: var(--surface-composer);
+  border: 1px solid var(--surface-hover);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: 'JetBrains Mono', 'Geist Mono', ui-monospace, monospace;
+  /* #579 — drop 1px with the body (14→13 elsewhere); code chips were already
+     13, nudge to 12 so they stay a touch smaller than body text. */
+  font-size: 12px;
+  color: var(--W3-LM);
+  /* keep code chips on one line too (table scrolls horizontally if needed). */
+  white-space: nowrap;
+}
+
+/* --- Images --- */
+.markdown-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  margin: 16px 0;
+}
+
+/* --- Strikethrough --- */
+.markdown-content del,
+.markdown-content s {
+  text-decoration: line-through;
+  color: var(--text-dim);
+}
+
+/* ============================================================
+   SPECIFICITY BOOST — Override WP admin isolation reset.
+   #wpos-chat-root h1 { margin: 0 } in globals.css kills
+   all markdown spacing because ID specificity (0,1,0,1) beats
+   class specificity (0,0,1,1). Scoping under :is(#id) gives
+   (0,1,1,1) which wins.
+   ============================================================ */
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h1,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h2,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h3,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h4,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h5,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h6 {
+  font-weight: 600;
+  margin-top: 24px;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h1:first-child,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h2:first-child,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h3:first-child,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h4:first-child {
+  margin-top: 0;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h1 { font-size: 1.35em; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h2 { font-size: 1.2em; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h3 { font-size: 1.1em; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h4,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h5,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h6 { font-size: 1em; }
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content p {
+  margin-bottom: 16px;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content p:last-child {
+  margin-bottom: 0;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h1 + p,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h2 + p,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h3 + p,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content h4 + p {
+  margin-top: 0;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content ul,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content ol {
+  margin-inline-start: 24px;
+  margin-bottom: 16px;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content ul { list-style-type: disc; }
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content ol { list-style-type: decimal; }
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content li {
+  padding-inline-start: 4px;
+  margin-bottom: 6px;
+}
+
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content ul:last-child,
+:is(#wpos-chat-root, #wpchat-next-root) .markdown-content ol:last-child {
+  margin-bottom: 0;
+}
+
+/* ============================================================
+   WAITING ORB — 3D sphere in WPOS brand blues.
+   Dark-blue base (#071d3d → #1a5088) with white specular
+   highlight that orbits for a living, glassy look.
+   ============================================================ */
+
+@keyframes orb-highlight {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes orb-glow {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(34, 113, 177, 0.3);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(59, 143, 212, 0.55);
+    transform: scale(1.07);
+  }
+}
+
+.waiting-orb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  position: relative;
+  background: radial-gradient(
+    circle at 50% 55%,
+    #3b8fd4 0%,
+    #1a5088 35%,
+    #0d3560 65%,
+    #071d3d 100%
+  );
+  box-shadow: 0 0 8px rgba(34, 113, 177, 0.35);
+  animation: orb-glow 2.4s ease-in-out infinite;
+}
+
+/* Specular highlight — orbits slowly for 3D living-sphere feel */
+.waiting-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(200, 220, 255, 0.12) 30%,
+    transparent 58%
+  );
+  animation: orb-highlight 4s linear infinite;
+}

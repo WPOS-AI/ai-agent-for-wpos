@@ -1,0 +1,15 @@
+.wpos-seo-metabox { padding: 10px 0; }
+.wpos-seo-metabox .seo-field { margin-bottom: 12px; }
+.wpos-seo-metabox .seo-field label { display: block; font-weight: 600; margin-bottom: 4px; }
+.wpos-seo-metabox .seo-char-count { float: inline-end; font-weight: 400; color: #666; font-size: 12px; }
+.wpos-seo-metabox .seo-char-count.over-limit { color: #d63638; font-weight: 600; }
+.wpos-seo-metabox .wpos-seo-generate { margin-top: 4px; }
+
+.seo-scores-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 16px; padding: 8px 12px; background: #f0f0f1; border-radius: 4px; }
+.seo-score-badge { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 3px; }
+.seo-score-good { background: #d4edda; color: #155724; }
+.seo-score-ok { background: #fff3cd; color: #856404; }
+.seo-score-bad { background: #f8d7da; color: #721c24; }
+
+.seo-advanced-toggle { margin: 12px 0; }
+.seo-advanced-fields h4 { margin: 16px 0 8px; padding-top: 12px; border-top: 1px solid #dcdcde; }

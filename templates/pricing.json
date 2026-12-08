@@ -1,0 +1,74 @@
+{
+  "name": "pricing_card",
+  "title": "Pricing Card",
+  "category": "pricing",
+  "description": "Pricing plan card with features and call-to-action",
+  "template_data": {
+    "html_template": "<div class=\"pricing-card\">\n  <div class=\"pricing-header\">\n    <h3 class=\"plan-name\">{{ settings.plan_name|default('Pro Plan') }}</h3>\n    <div class=\"price-tag\">\n      <span class=\"currency\">{{ settings.currency|default('$') }}</span>\n      <span class=\"price\">{{ settings.price|default('29') }}</span>\n      <span class=\"period\">{{ settings.period|default('/month') }}</span>\n    </div>\n  </div>\n  <div class=\"pricing-features\">\n    <ul class=\"features-list\">\n      <li>{{ settings.feature_1|default('Feature one included') }}</li>\n      <li>{{ settings.feature_2|default('Feature two included') }}</li>\n      <li>{{ settings.feature_3|default('Feature three included') }}</li>\n    </ul>\n  </div>\n  <div class=\"pricing-footer\">\n    <a href=\"{{ settings.button_url|default('#') }}\" class=\"pricing-button\">{{ settings.button_text|default('Get Started') }}</a>\n  </div>\n</div>",
+    "css_template": "#{{ uc_id }} .pricing-card {\n  max-width: 350px;\n  margin: 0 auto;\n  background: white;\n  border-radius: 15px;\n  box-shadow: 0 4px 20px rgba(0,0,0,0.1);\n  overflow: hidden;\n  transition: transform 0.3s ease;\n}\n\n#{{ uc_id }} .pricing-card:hover {\n  transform: translateY(-10px);\n}\n\n#{{ uc_id }} .pricing-header {\n  padding: 40px 20px;\n  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);\n  color: white;\n  text-align: center;\n}\n\n#{{ uc_id }} .plan-name {\n  font-size: 24px;\n  font-weight: bold;\n  margin-bottom: 15px;\n}\n\n#{{ uc_id }} .price-tag {\n  font-size: 48px;\n  font-weight: bold;\n}\n\n#{{ uc_id }} .currency,\n#{{ uc_id }} .period {\n  font-size: 20px;\n  opacity: 0.8;\n}\n\n#{{ uc_id }} .pricing-features {\n  padding: 30px 20px;\n}\n\n#{{ uc_id }} .features-list {\n  list-style: none;\n  padding: 0;\n  margin: 0;\n}\n\n#{{ uc_id }} .features-list li {\n  padding: 12px 0;\n  border-bottom: 1px solid #f0f0f0;\n  color: #555;\n}\n\n#{{ uc_id }} .features-list li:before {\n  content: '✓ ';\n  color: #28a745;\n  font-weight: bold;\n  margin-right: 10px;\n}\n\n#{{ uc_id }} .pricing-footer {\n  padding: 30px 20px;\n  text-align: center;\n}\n\n#{{ uc_id }} .pricing-button {\n  display: inline-block;\n  width: 100%;\n  padding: 15px;\n  background: #667eea;\n  color: white;\n  text-decoration: none;\n  border-radius: 8px;\n  font-weight: bold;\n  transition: background 0.3s ease;\n}\n\n#{{ uc_id }} .pricing-button:hover {\n  background: #5568d3;\n}",
+    "controls": [
+      {
+        "type": "section",
+        "name": "content_section",
+        "label": "Content",
+        "tab": "content",
+        "controls": [
+          {
+            "type": "text",
+            "name": "plan_name",
+            "label": "Plan Name",
+            "default": "Pro Plan"
+          },
+          {
+            "type": "text",
+            "name": "currency",
+            "label": "Currency Symbol",
+            "default": "$"
+          },
+          {
+            "type": "text",
+            "name": "price",
+            "label": "Price",
+            "default": "29"
+          },
+          {
+            "type": "text",
+            "name": "period",
+            "label": "Period",
+            "default": "/month"
+          },
+          {
+            "type": "text",
+            "name": "feature_1",
+            "label": "Feature 1",
+            "default": "Feature one included"
+          },
+          {
+            "type": "text",
+            "name": "feature_2",
+            "label": "Feature 2",
+            "default": "Feature two included"
+          },
+          {
+            "type": "text",
+            "name": "feature_3",
+            "label": "Feature 3",
+            "default": "Feature three included"
+          },
+          {
+            "type": "text",
+            "name": "button_text",
+            "label": "Button Text",
+            "default": "Get Started"
+          },
+          {
+            "type": "url",
+            "name": "button_url",
+            "label": "Button URL",
+            "default": "#"
+          }
+        ]
+      }
+    ]
+  }
+}

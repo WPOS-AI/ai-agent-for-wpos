@@ -1,0 +1,5 @@
+/* Utilities only. See tailwind.widgets.config.js for why no Preflight and no colours.
+   No `@tailwind components`: its one class here was .container, which now ships
+   in assets/frontend/css/widget-layout.css so it loads on every page a widget
+   renders on, while this sheet loads only where its classes are used (PG-016). */
+@tailwind utilities;
